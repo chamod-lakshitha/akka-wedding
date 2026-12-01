@@ -1,0 +1,2 @@
+Place the finished 15-second vertical proposal video in this folder and name it proposal-video.mp4.
+The website opening screen will play it first, then transition into the homepage when the video ends.
