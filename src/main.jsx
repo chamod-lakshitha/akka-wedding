@@ -55,6 +55,7 @@ function MandalaMark({ className = '' }) {
       <circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="22"/><circle cx="100" cy="100" r="7" fill="currentColor"/>
       <circle cx="100" cy="100" r="70" strokeDasharray="1 5"/><circle cx="100" cy="100" r="84"/>
     </g>
+    <path className="mandala-glint" d="M100 5 103 10 108 13 103 16 100 21 97 16 92 13 97 10Z" />
   </svg>;
 }
 
@@ -203,13 +204,13 @@ function App() {
         <section className="hero" id="home">
           <div className="hero-photo"/><div className="hero-film"/>
           <MandalaMark className="hero-mandala"/>
+          <div className="hero-mobile-art" aria-hidden="true"><img src="/couple-ring-illustration.jpeg" alt="" /></div>
           <motion.div className="hero-copy" initial={{ opacity: 0, y: 28 }} animate={!intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: 1, delay: .2 }}>
           <span className="eyebrow light">WITH THE BLESSINGS OF OUR FAMILIES</span>
             <h1>Shani <em>&</em><br/>Anuradha</h1>
             <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
             <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
           </motion.div>
-          <div className="hero-mobile-art" aria-hidden="true"><img src="/couple-ring-illustration.jpeg" alt="" /></div>
           <div className="hero-side-note">ARANGALA FOREST LODGE <span>·</span> SRI LANKA</div>
           <div className="hero-date"><strong>22</strong><span>APRIL<br/>2027</span></div>
           <div className="hero-scroll">SCROLL TO EXPLORE <span/></div>
