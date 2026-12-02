@@ -602,3 +602,25 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
   .countdown-units strong{color:#79595a;}
   .countdown-units span{color:#9b795f;}
 }
+
+/* Keep the couple artwork in its original portrait proportions on phones. */
+.welcome-asterisk{width:70px;height:70px;color:rgba(190,158,103,.45);pointer-events:none;}
+.countdown-flower{width:clamp(190px,26vw,310px);height:auto;right:18%;top:-38px;}
+.rsvp-decoration{width:clamp(165px,24vw,320px);height:auto;color:rgba(241,215,173,.1);}
+.welcome-image picture{position:relative;z-index:1;display:block;width:100%;height:100%;}
+@media(max-width:650px){
+  .film-mobile-hero{width:min(60vw,205px);height:auto;aspect-ratio:3/4;margin:0 auto 18px;}
+  .film-mobile-hero img{object-fit:cover;object-position:center;}
+  .film-mobile-hero:after{display:none;}
+  .hero-mobile-art{width:min(64vw,224px);height:auto;aspect-ratio:3/4;margin:16px auto 0;overflow:hidden;}
+  .hero-mobile-art img{object-fit:cover;object-position:center;mix-blend-mode:normal;filter:none;}
+  .welcome-image{width:min(100%,330px);height:auto;aspect-ratio:3/4;margin:12px auto 0;}
+  .welcome-image img{object-fit:cover;object-position:center;filter:none;}
+  .welcome-image>span{right:12px;bottom:12px;padding:8px 10px;background:rgba(251,248,242,.9);color:#79595a;font-size:7px;letter-spacing:1.25px;}
+  .welcome-asterisk{width:43px;height:43px;top:8%;right:7%;color:rgba(190,158,103,.32);}
+  .countdown-flower{width:175px;right:4%;top:-36px;color:rgba(177,139,92,.075);}
+}
+@media(max-height:700px) and (max-width:650px){
+  .film-mobile-hero{width:min(48vw,170px);height:auto;aspect-ratio:3/4;margin-bottom:14px;}
+  .hero-mobile-art{width:min(56vw,185px);height:auto;aspect-ratio:3/4;margin-top:10px;}
+}

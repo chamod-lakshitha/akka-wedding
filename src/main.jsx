@@ -241,20 +241,20 @@ function App() {
 
         <section className="welcome section-wrap" id="story">
           <Reveal className="welcome-copy"><span className="eyebrow">A NOTE FROM THE TWO OF US</span><h2>One beautiful day.<br/><i>A lifetime of love.</i></h2><p>With grateful hearts and our families by our side, we invite you to join us as we begin our forever. Your presence will make this celebration complete.</p><span className="signature">Shani <i>&</i> Anuradha</span></Reveal>
-          <Reveal className="welcome-image" delay={.12}><img src="https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1200&q=85" alt="A couple sharing a wedding day"/><span>OUR STORY · 01</span></Reveal>
-          <div className="welcome-asterisk">✳</div>
+          <Reveal className="welcome-image" delay={.12}><picture><source media="(max-width: 650px)" srcSet="/couple-blessing-illustration.jpeg"/><img src="https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1200&q=85" alt=""/></picture><span>OUR STORY · 01</span></Reveal>
+          <MandalaMark className="welcome-asterisk" />
         </section>
 
         <section className="countdown">
           <div className="countdown-title"><span className="eyebrow light">UNTIL WE SAY “I DO”</span><h2>The celebration<br/><i>is almost here.</i></h2></div>
           <div className="countdown-units">{Object.entries(countdown).map(([unit, value]) => <div key={unit}><strong>{String(value).padStart(2, '0')}</strong><span>{unit}</span></div>)}</div>
-          <span className="countdown-flower">✳</span>
+          <MandalaMark className="countdown-flower" />
         </section>
 
         <section className="details section-wrap" id="details">
           <Reveal className="section-title"><span className="eyebrow">THE CELEBRATION</span><h2>Meet us where<br/><i>the palms meet the sky.</i></h2><p>A joyful gathering beneath the trees at Arangala Forest Lodge.</p></Reveal>
           <div className="detail-grid">
-            <Reveal className="venue-photo"><img src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1300&q=85" alt="A garden venue surrounded by greenery"/><span>THE SETTING · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
+            <Reveal className="venue-photo"><img src="https://images.unsplash.com/photo-1654631395389-fdd39c6f1a0f?auto=format&fit=crop&w=1300&q=85" alt="A lush tropical forest across the hills of Sri Lanka"/><span>THE HIGHLANDS · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
             <Reveal className="event-card" delay={.12}>
               <span className="eyebrow">SAVE THE DATE</span><h3>Thursday, 22 April<br/>2027</h3>
               <div className="event-row"><span><Clock3/></span><div><small>THE TIME</small><b>To be announced</b></div></div>
@@ -269,12 +269,12 @@ function App() {
         </section>
 
         <section className="gallery section-wrap" id="gallery">
-          <Reveal className="section-title gallery-title"><span className="eyebrow">LITTLE MOMENTS, BIG MEMORIES</span><h2>Scenes from<br/><i>our story.</i></h2><p>Our favourite moments together. More photographs coming soon.</p></Reveal>
-          <div className="gallery-grid">{[1, 2, 3, 4].map((num) => <motion.button key={num} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} initial={{ opacity: 0, y: 42, scale: .94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, delay: (num - 1) * .1, ease: [.22, 1, .36, 1] }} whileHover={{ y: -9, scale: 1.015 }} whileTap={{ scale: .98 }} aria-label={`Open photo ${num}`}><img src={`https://images.unsplash.com/${['photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][num - 1]}?auto=format&fit=crop&w=900&q=85`} alt={`Wedding memory ${num}`}/><span>0{num} <ArrowUpRight size={15}/></span></motion.button>)}</div>
+          <Reveal className="section-title gallery-title"><span className="eyebrow">LITTLE MOMENTS, BIG MEMORIES</span><h2>Scenes from<br/><i>our story.</i></h2><p>A little wedding inspiration while we get our personal photographs ready to share.</p></Reveal>
+          <div className="gallery-grid">{[1, 2, 3, 4].map((num) => <motion.button key={num} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} initial={{ opacity: 0, y: 42, scale: .94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, delay: (num - 1) * .1, ease: [.22, 1, .36, 1] }} whileHover={{ y: -9, scale: 1.015 }} whileTap={{ scale: .98 }} aria-label={`Open wedding inspiration photo ${num}`}><img src={`https://images.unsplash.com/${['photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][num - 1]}?auto=format&fit=crop&w=900&q=85`} alt={`Wedding inspiration photo ${num}`}/><span>INSPIRATION · 0{num} <ArrowUpRight size={15}/></span></motion.button>)}</div>
         </section>
 
         <section className="rsvp section-wrap" id="rsvp">
-          <div className="rsvp-decoration">✳</div><Reveal className="rsvp-inner"><span className="eyebrow light">WE SAVED YOU A PLACE</span><h2>Will you<br/><i>celebrate with us?</i></h2><p>Kindly let us know if you can join us for this special day.</p>
+          <MandalaMark className="rsvp-decoration"/><Reveal className="rsvp-inner"><span className="eyebrow light">WE SAVED YOU A PLACE</span><h2>Will you<br/><i>celebrate with us?</i></h2><p>Kindly let us know if you can join us for this special day.</p>
             <form className="rsvp-form" onSubmit={submitRsvp}><label>Your name<input required value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Full name"/></label><div className="rsvp-row"><label>Your response<select value={attendance} onChange={(e) => setAttendance(e.target.value)}><option>Joyfully accepts</option><option>Regretfully declines</option></select></label><label>Guests<select value={guestCount} onChange={(e) => setGuestCount(e.target.value)}>{[1,2,3,4,5].map((count) => <option key={count} value={count}>{count} {count === 1 ? 'guest' : 'guests'}</option>)}</select></label></div><label>A note for the couple<textarea rows="3" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Leave a little message (optional)"/></label><button className="submit-rsvp" type="submit">SEND YOUR RSVP <ArrowRight size={16}/></button>{rsvpSent && <p className="form-note">Your email app should open with your response. Please replace the placeholder RSVP email before sharing.</p>}</form>
           </Reveal>
         </section>
@@ -283,7 +283,7 @@ function App() {
       <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
       <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2/> : <VolumeX/>}</button>
       {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
-      <AnimatePresence>{lightbox && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><motion.div className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={`https://images.unsplash.com/${['','photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][lightbox]}?auto=format&fit=crop&w=1400&q=90`} alt={`Wedding memory ${lightbox}`}/><span>SHANI & ANURADHA · 0{lightbox}</span></motion.div></motion.div>}</AnimatePresence>
+      <AnimatePresence>{lightbox && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><motion.div className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={`https://images.unsplash.com/${['','photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][lightbox]}?auto=format&fit=crop&w=1400&q=90`} alt={`Wedding inspiration photo ${lightbox}`}/><span>WEDDING INSPIRATION · 0{lightbox}</span></motion.div></motion.div>}</AnimatePresence>
     </div></>;
 }
 
