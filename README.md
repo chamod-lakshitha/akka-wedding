@@ -1,6 +1,6 @@
 # Shani & Anuradha — Animated Wedding Invitation
 
-A mobile-first React + Vite wedding invitation with a cinematic opening, animated transition, scrolling reveals, countdown, venue details, gallery placeholders and RSVP form.
+A mobile-first React + Vite wedding invitation styled as an elegant digital invitation: a delicate mandala cover, warm ivory and blush tones, rose-gold details, couple photos, countdown, venue information, gallery and RSVP form. Lenis handles smooth scrolling and Motion animates section reveals.
 
 ## Couple and event details
 
@@ -8,7 +8,7 @@ A mobile-first React + Vite wedding invitation with a cinematic opening, animate
 - Groom: Anuradha Chanaka
 - Date: 22 April 2027
 - Venue: Arangala Forest Lodge
-- Visual direction: modern romantic, warm cinematic tones, vintage touches
+- Visual direction: soft ivory, blush and antique gold, with fine mandala linework and editorial serif typography
 
 ## Run locally
 
@@ -18,17 +18,14 @@ A mobile-first React + Vite wedding invitation with a cinematic opening, animate
 4. Run `npm run dev`.
 5. Open the local URL printed by Vite (usually `http://localhost:5173`).
 
-## Add the 15-second proposal video
+## Add the wedding film and music
 
-Place the finished vertical MP4 video in the `public` folder and name it exactly:
+The supplied piano track is already installed. Add or replace media files in `public` using these exact names:
 
-`proposal-video.mp4`
+- `wedding-film.mp4` — vertical or landscape MP4 used in the featured film section on the invitation page.
+- `wedding-music.mp3` — background music, started by the guest with the sound control. The supplied piano track is included here and loops automatically.
 
-The opening screen automatically attempts to play this clip full-screen, muted, and inline on phones. Guests can turn sound on using the sound control, skip the intro, or let it finish. When the clip ends, the opening screen performs a zoom-and-fade transition into the website homepage.
-
-If the MP4 has not been added yet, the site shows a temporary animated storybook preview for 15 seconds. This is only a fallback; replace it with the final proposal video for the intended experience.
-
-**Autoplay note:** Mobile browsers generally require autoplay video to start muted. The sound button allows guests to enable audio after playback begins.
+The featured film section shows a photo cover until the wedding film is added. Guests start the separate background music with the sound control. Browsers require a tap before audio can play.
 
 ## Before publishing
 
@@ -36,7 +33,7 @@ If the MP4 has not been added yet, the site shows a temporary animated storybook
 2. Confirm and update the ceremony timings in the wedding-day timeline.
 3. Replace the couple-photo placeholders with the final photographs.
 4. Verify the exact Arangala Forest Lodge map pin and update the map URL if needed.
-5. Put the final 15-second proposal MP4 in `public/proposal-video.mp4`.
+5. Add the final wedding film to `public/wedding-film.mp4`; replace `public/wedding-music.mp3` only if you want a different track.
 
 ## Build and deploy
 

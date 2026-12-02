@@ -1,173 +1,146 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import {
-  ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Camera, Check, ChevronDown,
-  Clock3, Heart, MapPin, Menu, Music2, Pause, Play, Sparkles, Volume2, VolumeX, X
-} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import Lenis from 'lenis';
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Clock3, MapPin, Menu, Music2, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import './style.css';
 
 const WEDDING_DATE = new Date('2027-04-22T10:00:00+05:30');
-const RSVP_EMAIL = 'YOUR-EMAIL@example.com'; // Replace before publishing.
+const RSVP_EMAIL = 'YOUR-EMAIL@example.com';
+const VIDEO_SRC = '/wedding-film.mp4';
+const MUSIC_SRC = '/wedding-music.mp3';
+const AGENDA = [
+  ['Guest arrival', 'Welcome & refreshments'],
+  ['Poruwa ceremony', 'A beautiful beginning'],
+  ['Celebration & lunch', 'Gather, dine and celebrate'],
+  ['Going away', 'Wishing the couple well'],
+];
 
 function getCountdown() {
   const distance = Math.max(0, WEDDING_DATE.getTime() - Date.now());
-  return {
-    days: Math.floor(distance / 86400000),
-    hours: Math.floor((distance % 86400000) / 3600000),
-    minutes: Math.floor((distance % 3600000) / 60000),
-    seconds: Math.floor((distance % 60000) / 1000),
-  };
+  return { days: Math.floor(distance / 86400000), hours: Math.floor((distance % 86400000) / 3600000), minutes: Math.floor((distance % 3600000) / 60000), seconds: Math.floor((distance % 60000) / 1000) };
 }
 
-function IntroExperience({ onComplete }) {
-  const videoRef = useRef(null);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const [scene, setScene] = useState(0);
-  const [transitioning, setTransitioning] = useState(false);
-
+function useSmoothScroll() {
   useEffect(() => {
-    document.body.classList.add('intro-lock');
-    return () => document.body.classList.remove('intro-lock');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lenis = new Lenis({ duration: reducedMotion ? 0 : 1.2, smoothWheel: !reducedMotion, wheelMultiplier: 0.85, touchMultiplier: 1.2, anchors: false });
+    let frame;
+    const tick = (time) => { lenis.raf(time); frame = requestAnimationFrame(tick); };
+    const scrollToAnchor = (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      const hash = link?.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      window.history.pushState(null, '', hash);
+      lenis.scrollTo(target, { offset: -82, duration: reducedMotion ? 0 : 1.2 });
+    };
+    frame = requestAnimationFrame(tick);
+    document.addEventListener('click', scrollToAnchor);
+    return () => { document.removeEventListener('click', scrollToAnchor); cancelAnimationFrame(frame); lenis.destroy(); };
   }, []);
+}
 
-  useEffect(() => {
-    if (videoFailed) {
-      const sceneTimer = window.setInterval(() => setScene((s) => (s + 1) % 4), 3750);
-      const finishTimer = window.setTimeout(finish, 15000);
-      return () => { window.clearInterval(sceneTimer); window.clearTimeout(finishTimer); };
-    }
-  }, [videoFailed]);
+function Reveal({ children, className = '', delay = 0 }) {
+  const reduced = useReducedMotion();
+  return <motion.div className={className} initial={reduced ? false : { opacity: 0, y: 38, filter: 'blur(8px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: reduced ? 0 : 0.85, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
+}
 
-  const finish = () => {
-    if (transitioning) return;
-    setTransitioning(true);
-    window.setTimeout(onComplete, 1050);
-  };
+function MandalaMark({ className = '' }) {
+  return <svg className={`mandala-mark ${className}`} viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <g stroke="currentColor" strokeWidth="1">
+      {[...Array(12)].map((_, i) => <g key={i} transform={`rotate(${i * 30} 100 100)`}><path d="M100 99C83 82 84 52 100 27C116 52 117 82 100 99Z"/><path d="M100 38V91"/><circle cx="100" cy="28" r="2" fill="currentColor"/></g>)}
+      <circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="22"/><circle cx="100" cy="100" r="7" fill="currentColor"/>
+      <circle cx="100" cy="100" r="70" strokeDasharray="1 5"/><circle cx="100" cy="100" r="84"/>
+    </g>
+  </svg>;
+}
 
-  const handleVideoReady = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.play().then(() => setPlaying(true)).catch(() => setVideoFailed(true));
-  };
-
-  const toggleSound = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    const nextMuted = !muted;
-    video.muted = nextMuted;
-    setMuted(nextMuted);
-  };
-
-  const sceneCopy = [
-    ['A little journey…', 'Two hearts, one beautiful story.'],
-    ['And then they met…', 'A moment that changed everything.'],
-    ['One little question…', 'A promise made from the heart.'],
-    ['A forever begins…', 'Shani & Anuradha · 22 April 2027'],
-  ][scene];
-
-  return (
-    <div className={`intro-screen ${transitioning ? 'intro-leaving' : ''}`}>
-      {!videoFailed && (
-        <video
-          ref={videoRef}
-          className="intro-video"
-          src="/proposal-video.mp4"
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          onCanPlay={handleVideoReady}
-          onEnded={finish}
-          onError={() => setVideoFailed(true)}
-        />
-      )}
-      {videoFailed && (
-        <div className={`storybook-fallback scene-${scene}`}>
-          <div className="film-grain" />
-          <div className="fallback-sky"><span className="sun-glow" /><span className="cloud cloud-one" /><span className="cloud cloud-two" /></div>
-          <div className="fallback-garden garden-back" />
-          <div className="fallback-garden garden-front" />
-          <div className="fallback-copy" key={scene}>
-            <span className="fallback-kicker">A PROMISE OF FOREVER</span>
-            <h1>{sceneCopy[0]}</h1>
-            <p>{sceneCopy[1]}</p>
-          </div>
-          <div className="storybook-car-wrap" aria-hidden="true">
-            <svg className="storybook-car" viewBox="0 0 520 245">
-              <ellipse cx="265" cy="211" rx="218" ry="18" fill="#49322f" opacity=".18" />
-              <path d="M65 163 Q79 125 133 118 L179 74 Q193 61 223 61 L333 66 Q367 70 389 118 L450 133 Q478 142 486 172 L480 192 L49 192Z" fill="#f4e5ce" stroke="#825e4d" strokeWidth="7" />
-              <path d="M191 76 Q203 70 225 70 L258 71 L258 121 L146 121Z" fill="#c4a88e" stroke="#825e4d" strokeWidth="5" />
-              <path d="M270 72 L329 75 Q351 78 369 121 L270 121Z" fill="#c4a88e" stroke="#825e4d" strokeWidth="5" />
-              <path d="M256 70 L264 190" stroke="#825e4d" strokeWidth="5" />
-              <path d="M78 148 Q260 133 460 152 L478 179 L55 179Z" fill="#dec6a9" />
-              <circle cx="145" cy="190" r="39" fill="#463531" /><circle cx="145" cy="190" r="21" fill="#d9c3a8" /><circle cx="145" cy="190" r="8" fill="#98745e" />
-              <circle cx="400" cy="190" r="39" fill="#463531" /><circle cx="400" cy="190" r="21" fill="#d9c3a8" /><circle cx="400" cy="190" r="8" fill="#98745e" />
-              <g className="cartoon-groom"><circle cx="214" cy="55" r="23" fill="#a96e52"/><path d="M191 52 Q192 24 217 25 Q241 29 238 52 Q225 39 212 42 Q203 46 191 52" fill="#47332d"/><path d="M190 81 Q215 66 241 83 L246 122 L186 122Z" fill="#f9f0e4"/></g>
-              <g className="cartoon-bride"><circle cx="321" cy="57" r="23" fill="#c98e70"/><path d="M298 53 Q301 25 326 28 Q348 31 345 58 Q332 37 318 42 Q307 49 298 53" fill="#49342f"/><path d="M296 82 Q321 67 347 83 L352 122 L291 122Z" fill="#fff7ed"/><path d="M299 71 Q285 83 285 106 M343 71 Q359 84 360 107" stroke="#c98e70" strokeWidth="8" fill="none" strokeLinecap="round"/></g>
-              <path d="M365 54 Q377 39 389 54 Q378 68 365 54" fill="#a77a60"/><path d="M375 45 Q379 31 391 37" stroke="#a77a60" strokeWidth="4" fill="none" />
-            </svg>
-          </div>
-          {scene === 2 && <div className="ring-sparkle">✧</div>}
-          {scene === 3 && <div className="falling-petals"><i>✿</i><i>✿</i><i>✿</i><i>✿</i><i>✿</i><i>✿</i></div>}
-          <div className="fallback-progress"><span style={{ width: `${(scene + 1) * 25}%` }} /></div>
-        </div>
-      )}
-      <div className="intro-vignette" />
-      <div className="intro-topline"><span>SHANI <i>&</i> ANURADHA</span><span>APRIL 22, 2027</span></div>
-      <div className="intro-controls">
-        {!videoFailed && <button className="intro-icon" onClick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Mute sound'}>{muted ? <VolumeX /> : <Volume2 />}</button>}
-        <button className="skip-intro" onClick={finish}>Skip intro <ArrowRight size={15} /></button>
-      </div>
-      {videoFailed && <div className="intro-fallback-note">A little animated preview · Add your final proposal video to play it here</div>}
-      <div className="intro-bottomline"><span>AN INVITATION TO FOREVER</span><span>{videoFailed ? '0:15' : 'A SHORT FILM'}</span></div>
+function InvitationMotion() {
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
+  const petals = useMemo(() => Array.from({ length: 11 }, (_, i) => ({ left: `${(i * 41 + 7) % 100}%`, delay: `${(i % 7) * -2.1}s`, duration: `${17 + (i % 8)}s`, size: `${5 + (i % 4)}px` })), []);
+  const fireflies = useMemo(() => Array.from({ length: 17 }, (_, i) => ({ left: `${(i * 53 + 13) % 100}%`, top: `${(i * 31 + 9) % 100}%`, delay: `${(i % 8) * -1.1}s`, duration: `${5 + (i % 5)}s` })), []);
+  return <>
+    <motion.div className="scroll-progress" style={{ scaleX: progress }} aria-hidden="true" />
+    <div className="ambient-petals" aria-hidden="true">{petals.map((petal, i) => <i key={i} style={{ left: petal.left, animationDelay: petal.delay, animationDuration: petal.duration, width: petal.size, height: `calc(${petal.size} * 1.45)` }} />)}</div>
+    <div className="fairy-ambience" aria-hidden="true">
+      {fireflies.map((fly, i) => <i className="fairy-glow" key={`glow-${i}`} style={{ left: fly.left, top: fly.top, animationDelay: fly.delay, animationDuration: fly.duration }} />)}
+      <span className="fae-orbit orbit-one">✧</span><span className="fae-orbit orbit-two">✦</span><span className="fae-orbit orbit-three">·</span>
     </div>
-  );
+  </>;
 }
 
-function Reveal({ children, className = '' }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true);
-        observer.unobserve(node);
-      }
-    }, { threshold: 0.12 });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-  return <div ref={ref} className={`reveal ${visible ? 'is-visible' : ''} ${className}`}>{children}</div>;
+function EnchantedTrail() {
+  return <div className="enchanted-trail" aria-hidden="true">
+    <span className="trail-ribbon"/><span className="trail-orb"><i>✧</i></span>
+    <i className="trail-spark spark-one">✦</i><i className="trail-spark spark-two">✧</i><i className="trail-spark spark-three">·</i>
+  </div>;
+}
+
+function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic }) {
+  const [filmReady, setFilmReady] = useState(true);
+  const [opening, setOpening] = useState(false);
+  const openingStarted = useRef(false);
+  const video = useRef(null);
+  const petals = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 43) % 100}%`, delay: `${(i % 9) * -1.3}s`, duration: `${9 + (i % 8)}s` })), []);
+  const beginOpening = () => {
+    if (openingStarted.current) return;
+    openingStarted.current = true;
+    onStartMusic();
+    setOpening(true);
+    window.setTimeout(onEnter, 300);
+  };
+  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.07, filter: 'blur(14px)' }} transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}>
+    {filmReady && <video ref={video} className="film-video" autoPlay muted playsInline loop preload="metadata" src={VIDEO_SRC} onError={() => setFilmReady(false)} />}
+    <div className="film-backdrop" />
+    <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
+    <div className="film-top"><span>AN INVITATION TO FOREVER</span><span>22 · 04 · 2027</span></div>
+    <div className="film-center">
+      <span className="film-kicker">TOGETHER WITH OUR FAMILIES</span>
+      <MandalaMark className="film-ornament"/>
+      <h1>Shani <i>&</i><br/>Anuradha</h1>
+      <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
+      <motion.button className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></motion.button>
+    </div>
+    <div className="film-controls">
+      <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Pause wedding music' : 'Play wedding music'}>{music ? <Pause size={16}/> : <Music2 size={16}/>}<span>{music ? 'PAUSE MUSIC' : 'PLAY MUSIC'}</span></button>
+      <button className="enter-text" onClick={beginOpening} disabled={opening}>ENTER SITE <ArrowRight size={14}/></button>
+    </div>
+    {opening && <motion.div className="opening-bloom" initial={{ scale: .04, opacity: 0 }} animate={{ scale: 19, opacity: [0, .98, .18, 0] }} transition={{ duration: .95, ease: [0.65, 0, .35, 1], times: [0, .28, .7, 1] }} aria-hidden="true"/>}
+  </motion.div>;
 }
 
 function App() {
-  const [introDone, setIntroDone] = useState(false);
+  useSmoothScroll();
+  const [intro, setIntro] = useState(true);
   const [countdown, setCountdown] = useState(getCountdown());
   const [menuOpen, setMenuOpen] = useState(false);
+  const [music, setMusic] = useState(false);
+  const [musicAvailable, setMusicAvailable] = useState(true);
   const [guestName, setGuestName] = useState('');
   const [attendance, setAttendance] = useState('Joyfully accepts');
   const [guestCount, setGuestCount] = useState('2');
   const [message, setMessage] = useState('');
-  const [lightbox, setLightbox] = useState(null);
   const [rsvpSent, setRsvpSent] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
+  const audioRef = useRef(null);
 
+  useEffect(() => { const timer = window.setInterval(() => setCountdown(getCountdown()), 1000); return () => window.clearInterval(timer); }, []);
   useEffect(() => {
-    const timer = window.setInterval(() => setCountdown(getCountdown()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (introDone) {
-      document.body.classList.remove('intro-lock');
-      window.scrollTo({ top: 0, behavior: 'instant' });
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.2;
+    if (!music || !musicAvailable) {
+      audio.pause();
+      return;
     }
-  }, [introDone]);
+    audio.play().catch(() => setMusic(false));
+  }, [music, musicAvailable]);
+  useEffect(() => { document.body.classList.toggle('intro-lock', intro); return () => document.body.classList.remove('intro-lock'); }, [intro]);
 
-  const closeMenu = () => setMenuOpen(false);
   const submitRsvp = (event) => {
     event.preventDefault();
     const subject = encodeURIComponent('Wedding RSVP — Shani & Anuradha');
@@ -175,126 +148,124 @@ function App() {
     window.location.href = `mailto:${RSVP_EMAIL}?subject=${subject}&body=${body}`;
     setRsvpSent(true);
   };
-
+  const startMusic = () => {
+    const audio = audioRef.current;
+    if (!audio || !musicAvailable) return;
+    audio.play().then(() => setMusic(true)).catch(() => setMusic(false));
+  };
+  const toggleMusic = () => {
+    const audio = audioRef.current;
+    if (music) {
+      audio?.pause();
+      setMusic(false);
+      return;
+    }
+    startMusic();
+  };
   const mapUrl = 'https://www.google.com/maps/search/?api=1&query=Arangala+Forest+Lodge+Sri+Lanka';
+  const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
 
-  return (
-    <>
-      {!introDone && <IntroExperience onComplete={() => setIntroDone(true)} />}
-      <div className={`website ${introDone ? 'website-visible' : 'website-hidden'}`}>
-        <div className="announcement"><span>✦</span> THE BEGINNING OF OUR FOREVER <span>✦</span></div>
-        <header className="main-header">
-          <a href="#home" className="wordmark" onClick={closeMenu}>S<span>&</span>A<small>THE WEDDING OF</small></a>
-          <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
-          <nav className={menuOpen ? 'main-nav nav-open' : 'main-nav'}>
-            {[['Our story','#story'],['The celebration','#details'],['Moments','#gallery'],['RSVP','#rsvp']].map(([label, href]) => <a href={href} key={label} onClick={closeMenu}>{label}</a>)}
-          </nav>
-          <a className="header-date" href="#details">22 <span>·</span> 04 <span>·</span> 27</a>
-        </header>
+  return <>
+    <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" onError={() => { setMusicAvailable(false); setMusic(false); }}/>
+    <InvitationMotion/>
+    <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic}/>}</AnimatePresence>
+    {!intro && <EnchantedTrail/>}
 
-        <section className="home-hero" id="home">
-          <div className="hero-image" />
-          <div className="hero-shade" />
-          <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
-          <div className="hero-content">
-            <div className="hero-overline"><span/> A DAY TO REMEMBER <span/></div>
-            <p className="hero-script">Together with our families</p>
-            <h1><span>Shani</span><em>&</em><span>Anuradha</span></h1>
-            <p className="hero-subtitle">invite you to celebrate the beginning of their forever</p>
-            <div className="hero-date-lockup"><span>THURSDAY</span><b>22</b><span>APRIL</span><i>2027</i></div>
-            <a className="hero-cta" href="#details">Explore the invitation <ArrowDown size={16}/></a>
-          </div>
-          <div className="hero-bottom"><span>ARANGALA FOREST LODGE</span><span>SCROLL TO DISCOVER</span><span>THEIR FOREVER STARTS HERE</span></div>
-          <div className="hero-flower flower-a">✿</div><div className="hero-flower flower-b">✾</div>
+    <div className={`site-shell ${intro ? '' : 'invitation-opened'}`}>
+      <div className="topline"><span>SHANI MAPALAGAMA <b>×</b> ANURADHA CHANAKA</span><span>THURSDAY, 22 APRIL 2027</span></div>
+      <header className="site-header">
+        <a className="brand" href="#home" aria-label="Shani and Anuradha home">S<span>&</span>A<small>THE WEDDING</small></a>
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
+        <nav className={menuOpen ? 'site-nav nav-open' : 'site-nav'}>{navLinks.map(([name, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{name}</a>)}</nav>
+        <a className="header-rsvp" href="#rsvp">RSVP <ArrowUpRight size={14}/></a>
+      </header>
+
+      <main>
+        <section className="hero" id="home">
+          <div className="hero-photo"/><div className="hero-film"/>
+          <MandalaMark className="hero-mandala"/>
+          <motion.div className="hero-copy" initial={{ opacity: 0, y: 28 }} animate={!intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: 1, delay: .2 }}>
+          <span className="eyebrow light">WITH THE BLESSINGS OF OUR FAMILIES</span>
+            <h1>Shani <em>&</em><br/>Anuradha</h1>
+            <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
+            <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
+          </motion.div>
+          <div className="hero-side-note">ARANGALA FOREST LODGE <span>·</span> SRI LANKA</div>
+          <div className="hero-date"><strong>22</strong><span>APRIL<br/>2027</span></div>
+          <div className="hero-scroll">SCROLL TO EXPLORE <span/></div>
         </section>
 
-        <section className="opening-note section-pad" id="story">
-          <Reveal className="opening-note-inner">
-            <span className="section-index">01 / THE STORY</span>
-            <div className="tiny-flower">✧</div>
-            <p className="eyebrow">A beautiful chapter begins</p>
-            <h2 className="serif-display">Some stories are written<br/><i>in the stars.</i></h2>
-            <p className="intro-copy">Two lives, two paths, one beautiful destination. With grateful hearts, Shani and Anuradha invite you to be part of the day their forever begins.</p>
-            <div className="signature-line">S <span>&</span> A</div>
+        <section className="invitation-film-section">
+          <Reveal className="invitation-film-intro">
+            <span className="eyebrow">A LITTLE FILM, A FOREVER MEMORY</span>
+            <h2>Our invitation,<br/><i>in motion.</i></h2>
+            <p>Press play and share this little moment with us.</p>
           </Reveal>
-          <div className="story-visual">
-            <div className="story-image story-image-main"><span className="photo-label">A MOMENT TO KEEP</span><div className="photo-placeholder-mark"><Camera/><span>Your favourite couple photo</span></div></div>
-            <div className="story-image story-image-small"><span className="small-image-caption">THE TWO OF US</span></div>
-            <div className="story-stamp">MADE<br/>FOR<br/><i>each other</i></div>
-          </div>
-        </section>
-
-        <section className="countdown-band">
-          <div className="countdown-text"><span className="eyebrow">COUNTING DOWN TO FOREVER</span><h2 className="serif-display">The day is getting closer.</h2></div>
-          <div className="countdown-clock">
-            {Object.entries(countdown).map(([unit, value]) => <div className="time-unit" key={unit}><strong>{String(value).padStart(2,'0')}</strong><span>{unit}</span></div>)}
-          </div>
-          <span className="countdown-spark">✦</span>
-        </section>
-
-        <section className="details-section section-pad" id="details">
-          <Reveal className="section-heading">
-            <span className="section-index">02 / THE CELEBRATION</span>
-            <p className="eyebrow">Save the date</p>
-            <h2 className="serif-display">Meet us <i>under the trees.</i></h2>
-            <p className="heading-copy">A beautiful setting, a day filled with love, and the people who mean the most.</p>
-          </Reveal>
-          <div className="details-layout">
-            <Reveal className="venue-card">
-              <div className="venue-photo"><span className="venue-photo-tag">OUR WEDDING DAY</span><div className="venue-photo-bottom"><span>THE SETTING</span><b>01</b></div></div>
-              <div className="venue-caption"><div><span className="eyebrow">THE LOCATION</span><h3>Arangala Forest Lodge</h3><p>Sri Lanka</p></div><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open map"><ArrowUpRight/></a></div>
-            </Reveal>
-            <Reveal className="event-details">
-              <div className="event-detail"><span className="detail-icon"><CalendarDays/></span><div><span className="eyebrow">THE DATE</span><h3>Thursday, 22 April 2027</h3><p>One day, a lifetime of memories.</p></div></div>
-              <div className="event-detail"><span className="detail-icon"><Clock3/></span><div><span className="eyebrow">THE TIME</span><h3>Time to be announced</h3><p>We will share the schedule soon.</p></div></div>
-              <div className="event-detail"><span className="detail-icon"><MapPin/></span><div><span className="eyebrow">THE PLACE</span><h3>Arangala Forest Lodge</h3><p>Location details and directions.</p><a className="inline-link" href={mapUrl} target="_blank" rel="noreferrer">View directions <ArrowUpRight size={14}/></a></div></div>
-              <a className="outline-cta" href={mapUrl} target="_blank" rel="noreferrer">Find your way <ArrowUpRight size={15}/></a>
-            </Reveal>
-          </div>
-          <div className="timeline-wrap">
-            <Reveal className="timeline-heading"><span className="eyebrow">THE WEDDING DAY</span><h3 className="serif-display">A day to <i>celebrate.</i></h3><p>More details will be added as plans are confirmed.</p></Reveal>
-            <div className="timeline">
-              {[['10:00','The ceremony','A beautiful beginning'],['12:00','Celebration & lunch','Good food, warm wishes'],['14:00','Moments together','Toasts, photographs & memories']].map(([time,title,desc],i)=><Reveal className="timeline-item" key={title}><span className="timeline-number">0{i+1}</span><span className="timeline-time">{time}<small>PM / AM · PLACEHOLDER</small></span><span className="timeline-dot"/><div><h4>{title}</h4><p>{desc}</p></div></Reveal>)}
+          <Reveal className="invitation-film-frame" delay={.12}>
+            <video
+              className="invitation-film-video"
+              controls
+              playsInline
+              preload="metadata"
+              poster="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=90"
+              src={VIDEO_SRC}
+              onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.hidden = false; }}
+            />
+            <div className="invitation-film-fallback" hidden>
+              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=90" alt="Wedding invitation film cover"/>
+              <span className="film-play-mark"><Play size={24} fill="currentColor"/></span>
+              <span className="film-missing-note">Add your wedding film as <b>public/wedding-film.mp4</b> to play it here.</span>
             </div>
-          </div>
-        </section>
-
-        <section className="gallery-section section-pad" id="gallery">
-          <Reveal className="section-heading gallery-heading"><span className="section-index">03 / THE MOMENTS</span><p className="eyebrow">A little gallery of love</p><h2 className="serif-display">Our favourite <i>memories.</i></h2><p className="heading-copy">A few frames from our journey. More photographs coming soon.</p></Reveal>
-          <div className="gallery-grid">
-            {[1,2,3,4].map((num) => <button className={`gallery-tile gallery-tile-${num}`} key={num} onClick={() => setLightbox(num)}><span className="gallery-plus">+</span><span className="gallery-tile-caption">MOMENT 0{num}</span><span className="gallery-tile-placeholder"><Camera/><small>Add photo</small></span></button>)}
-          </div>
-        </section>
-
-        <section className="rsvp-section section-pad" id="rsvp">
-          <div className="rsvp-decoration">✧</div>
-          <Reveal className="rsvp-content">
-            <span className="section-index">04 / BE OUR GUEST</span>
-            <p className="eyebrow">Your presence is our present</p>
-            <h2 className="serif-display">Will you <i>join us?</i></h2>
-            <p className="rsvp-intro">We would be delighted to celebrate this special day with you. Kindly let us know if you can make it.</p>
-            <form className="rsvp-form" onSubmit={submitRsvp}>
-              <label>Your name<input required value={guestName} onChange={(e)=>setGuestName(e.target.value)} placeholder="Full name"/></label>
-              <div className="form-row"><label>Your response<select value={attendance} onChange={(e)=>setAttendance(e.target.value)}><option>Joyfully accepts</option><option>Regretfully declines</option></select></label><label>Guests<select value={guestCount} onChange={(e)=>setGuestCount(e.target.value)}><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option></select></label></div>
-              <label>A note for the couple<textarea rows="3" value={message} onChange={(e)=>setMessage(e.target.value)} placeholder="Write a little message (optional)"/></label>
-              <button className="solid-button" type="submit">Send your RSVP <ArrowRight size={16}/></button>
-              {rsvpSent && <p className="rsvp-feedback">Your email app should open with your RSVP. Please replace the placeholder email before sharing the site.</p>}
-            </form>
+            <span className="film-frame-caption">SHANI & ANURADHA <i>·</i> 22 APRIL 2027</span>
           </Reveal>
         </section>
 
-        <footer className="site-footer">
-          <div className="footer-ornament">✿</div>
-          <p className="eyebrow">UNTIL WE MEET</p>
-          <h2>Shani <i>&</i> Anuradha</h2>
-          <p className="footer-date">22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p>
-          <p className="footer-note">Made with love, for a day filled with love.</p>
-          <a href="#home" className="back-top">BACK TO THE TOP <ArrowUpRight size={13}/></a>
-        </footer>
-      </div>
-      {lightbox && <div className="lightbox" onClick={()=>setLightbox(null)}><button aria-label="Close gallery"><X/></button><div className="lightbox-content"><Camera/><span>Photo {String(lightbox).padStart(2,'0')}</span><small>Replace this placeholder with a favourite couple photograph.</small></div></div>}
-    </>
-  );
+        <section className="welcome section-wrap" id="story">
+          <Reveal className="welcome-copy"><span className="eyebrow">A NOTE FROM THE TWO OF US</span><h2>One beautiful day.<br/><i>A lifetime of love.</i></h2><p>With grateful hearts and our families by our side, we invite you to join us as we begin our forever. Your presence will make this celebration complete.</p><span className="signature">Shani <i>&</i> Anuradha</span></Reveal>
+          <Reveal className="welcome-image" delay={.12}><img src="https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1200&q=85" alt="A couple sharing a wedding day"/><span>OUR STORY · 01</span></Reveal>
+          <div className="welcome-asterisk">✳</div>
+        </section>
+
+        <section className="countdown">
+          <div className="countdown-title"><span className="eyebrow light">UNTIL WE SAY “I DO”</span><h2>The celebration<br/><i>is almost here.</i></h2></div>
+          <div className="countdown-units">{Object.entries(countdown).map(([unit, value]) => <div key={unit}><strong>{String(value).padStart(2, '0')}</strong><span>{unit}</span></div>)}</div>
+          <span className="countdown-flower">✳</span>
+        </section>
+
+        <section className="details section-wrap" id="details">
+          <Reveal className="section-title"><span className="eyebrow">THE CELEBRATION</span><h2>Meet us where<br/><i>the palms meet the sky.</i></h2><p>A joyful gathering beneath the trees at Arangala Forest Lodge.</p></Reveal>
+          <div className="detail-grid">
+            <Reveal className="venue-photo"><img src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1300&q=85" alt="A garden venue surrounded by greenery"/><span>THE SETTING · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
+            <Reveal className="event-card" delay={.12}>
+              <span className="eyebrow">SAVE THE DATE</span><h3>Thursday, 22 April<br/>2027</h3>
+              <div className="event-row"><span><Clock3/></span><div><small>THE TIME</small><b>To be announced</b></div></div>
+              <div className="event-row"><span><MapPin/></span><div><small>THE PLACE</small><b>Arangala Forest Lodge</b><p>Sri Lanka</p></div></div>
+              <a className="text-link" href={mapUrl} target="_blank" rel="noreferrer">FIND THE VENUE <ArrowUpRight size={14}/></a>
+            </Reveal>
+          </div>
+          <section className="agenda" aria-labelledby="agenda-title">
+            <Reveal className="agenda-heading"><span className="eyebrow">THURSDAY · 22 APRIL 2027</span><h3 id="agenda-title">The day’s agenda</h3><p>We look forward to celebrating these moments with you.</p></Reveal>
+            <div className="agenda-list">{AGENDA.map(([title, description], index) => <motion.article className="agenda-item" key={title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .65, delay: index * .08 }}><span className="agenda-number">0{index + 1}</span><span className="agenda-time">Time to be announced</span><span className="agenda-marker"/><div className="agenda-copy"><h4>{title}</h4><p>{description}</p></div></motion.article>)}</div>
+          </section>
+        </section>
+
+        <section className="gallery section-wrap" id="gallery">
+          <Reveal className="section-title gallery-title"><span className="eyebrow">LITTLE MOMENTS, BIG MEMORIES</span><h2>Scenes from<br/><i>our story.</i></h2><p>Our favourite moments together. More photographs coming soon.</p></Reveal>
+          <div className="gallery-grid">{[1, 2, 3, 4].map((num) => <motion.button key={num} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} initial={{ opacity: 0, y: 42, scale: .94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, delay: (num - 1) * .1, ease: [.22, 1, .36, 1] }} whileHover={{ y: -9, scale: 1.015 }} whileTap={{ scale: .98 }} aria-label={`Open photo ${num}`}><img src={`https://images.unsplash.com/${['photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][num - 1]}?auto=format&fit=crop&w=900&q=85`} alt={`Wedding memory ${num}`}/><span>0{num} <ArrowUpRight size={15}/></span></motion.button>)}</div>
+        </section>
+
+        <section className="rsvp section-wrap" id="rsvp">
+          <div className="rsvp-decoration">✳</div><Reveal className="rsvp-inner"><span className="eyebrow light">WE SAVED YOU A PLACE</span><h2>Will you<br/><i>celebrate with us?</i></h2><p>Kindly let us know if you can join us for this special day.</p>
+            <form className="rsvp-form" onSubmit={submitRsvp}><label>Your name<input required value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Full name"/></label><div className="rsvp-row"><label>Your response<select value={attendance} onChange={(e) => setAttendance(e.target.value)}><option>Joyfully accepts</option><option>Regretfully declines</option></select></label><label>Guests<select value={guestCount} onChange={(e) => setGuestCount(e.target.value)}>{[1,2,3,4,5].map((count) => <option key={count} value={count}>{count} {count === 1 ? 'guest' : 'guests'}</option>)}</select></label></div><label>A note for the couple<textarea rows="3" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Leave a little message (optional)"/></label><button className="submit-rsvp" type="submit">SEND YOUR RSVP <ArrowRight size={16}/></button>{rsvpSent && <p className="form-note">Your email app should open with your response. Please replace the placeholder RSVP email before sharing.</p>}</form>
+          </Reveal>
+        </section>
+      </main>
+
+      <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
+      <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Pause wedding music' : 'Play wedding music'}>{music ? <Volume2/> : <VolumeX/>}<span>{music ? 'SOUND ON' : 'SOUND OFF'}</span></button>
+      {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
+      <AnimatePresence>{lightbox && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><motion.div className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={`https://images.unsplash.com/${['','photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][lightbox]}?auto=format&fit=crop&w=1400&q=90`} alt={`Wedding memory ${lightbox}`}/><span>SHANI & ANURADHA · 0{lightbox}</span></motion.div></motion.div>}</AnimatePresence>
+    </div></>;
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<App/>);

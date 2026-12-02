@@ -1,2 +1,6 @@
-Place the finished 15-second vertical proposal video in this folder and name it proposal-video.mp4.
-The website opening screen will play it first, then transition into the homepage when the video ends.
+Your supplied piano track is installed as wedding-music.mp3 and loops when guests turn on sound. Add your wedding film to this folder:
+
+- wedding-film.mp4 — cinematic video for the opening invitation and the featured video on the invitation page (vertical or landscape).
+- Replace wedding-music.mp3 only if you want a different track.
+
+The opening shows a cinematic photo until wedding-film.mp4 is present. Browsers require a user tap before music can play.
