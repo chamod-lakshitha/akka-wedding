@@ -84,16 +84,23 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic }) {
   const [filmReady, setFilmReady] = useState(true);
   const [opening, setOpening] = useState(false);
   const openingStarted = useRef(false);
+  const openingFinished = useRef(false);
+  const reducedMotion = useReducedMotion();
   const video = useRef(null);
   const petals = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 43) % 100}%`, delay: `${(i % 9) * -1.3}s`, duration: `${9 + (i % 8)}s` })), []);
+  const celebrationSparkles = [[-118, -72], [-77, -132], [-18, -158], [54, -126], [121, -69], [143, 7], [91, 92], [25, 132], [-69, 108], [-140, 25]];
   const beginOpening = () => {
     if (openingStarted.current) return;
     openingStarted.current = true;
     onStartMusic();
     setOpening(true);
-    window.setTimeout(onEnter, 300);
   };
-  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.07, filter: 'blur(14px)' }} transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}>
+  const finishOpening = () => {
+    if (openingFinished.current) return;
+    openingFinished.current = true;
+    onEnter();
+  };
+  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.035, filter: 'blur(6px)', transition: { duration: .48, ease: [0.76, 0, 0.24, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
     {filmReady && <video ref={video} className="film-video" autoPlay muted playsInline loop preload="metadata" src={VIDEO_SRC} onError={() => setFilmReady(false)} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
@@ -103,21 +110,25 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic }) {
     </div>
     <div className="film-top"><span>AN INVITATION TO FOREVER</span><span>22 · 04 · 2027</span></div>
     <div className="film-center">
+      <div className="film-mobile-hero" aria-hidden="true"><img src="/couple-blessing-illustration.jpeg" alt="" /></div>
       <span className="film-kicker">TOGETHER WITH OUR FAMILIES</span>
       <MandalaMark className="film-ornament"/>
       <h1>Shani <i>&</i><br/>Anuradha</h1>
       <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
-      <div className="film-mobile-pair" aria-hidden="true">
-        <img src="/couple-blessing-illustration.jpeg" alt="" />
-        <img src="/couple-ring-illustration.jpeg" alt="" />
-      </div>
       <motion.button className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></motion.button>
+      <div className="film-bottom-ornament" aria-hidden="true"><span>✧</span></div>
     </div>
     <div className="film-controls">
       <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
       <button className="enter-text" onClick={beginOpening} disabled={opening}>ENTER SITE <ArrowRight size={14}/></button>
     </div>
-    {opening && <motion.div className="opening-bloom" initial={{ scale: .04, opacity: 0 }} animate={{ scale: 19, opacity: [0, .98, .18, 0] }} transition={{ duration: .95, ease: [0.65, 0, .35, 1], times: [0, .28, .7, 1] }} aria-hidden="true"/>}
+    {opening && <>
+      <div className="card-opening" aria-hidden="true">
+        <motion.span className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 23, mass: .72 }} />
+        <motion.span className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 23, mass: .72, delay: .04 }} onAnimationComplete={finishOpening}/>
+      </div>
+      {!reducedMotion && <div className="celebration-burst" aria-hidden="true">{celebrationSparkles.map(([x, y], i) => <i key={i} style={{ '--spark-x': `${x}px`, '--spark-y': `${y}px`, animationDelay: `${i * 24}ms`, fontSize: `${12 + (i % 3) * 5}px` }}>{i % 3 === 0 ? '✦' : '✧'}</i>)}</div>}
+    </>}
   </motion.div>;
 }
 
@@ -197,6 +208,7 @@ function App() {
             <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
             <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
           </motion.div>
+          <div className="hero-mobile-art" aria-hidden="true"><img src="/couple-ring-illustration.jpeg" alt="" /></div>
           <div className="hero-side-note">ARANGALA FOREST LODGE <span>·</span> SRI LANKA</div>
           <div className="hero-date"><strong>22</strong><span>APRIL<br/>2027</span></div>
           <div className="hero-scroll">SCROLL TO EXPLORE <span/></div>
