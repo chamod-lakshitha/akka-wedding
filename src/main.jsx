@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import Lenis from 'lenis';
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Clock3, MapPin, Menu, Music2, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Clock3, MapPin, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
 import './style.css';
 
 const WEDDING_DATE = new Date('2027-04-22T10:00:00+05:30');
@@ -97,16 +97,24 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic }) {
     {filmReady && <video ref={video} className="film-video" autoPlay muted playsInline loop preload="metadata" src={VIDEO_SRC} onError={() => setFilmReady(false)} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
+    <div className="film-side-art" aria-hidden="true">
+      <img className="side-art-blessing" src="/couple-blessing-illustration.jpeg" alt="" />
+      <img className="side-art-rings" src="/couple-ring-illustration.jpeg" alt="" />
+    </div>
     <div className="film-top"><span>AN INVITATION TO FOREVER</span><span>22 · 04 · 2027</span></div>
     <div className="film-center">
       <span className="film-kicker">TOGETHER WITH OUR FAMILIES</span>
       <MandalaMark className="film-ornament"/>
       <h1>Shani <i>&</i><br/>Anuradha</h1>
       <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
+      <div className="film-mobile-pair" aria-hidden="true">
+        <img src="/couple-blessing-illustration.jpeg" alt="" />
+        <img src="/couple-ring-illustration.jpeg" alt="" />
+      </div>
       <motion.button className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></motion.button>
     </div>
     <div className="film-controls">
-      <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Pause wedding music' : 'Play wedding music'}>{music ? <Pause size={16}/> : <Music2 size={16}/>}<span>{music ? 'PAUSE MUSIC' : 'PLAY MUSIC'}</span></button>
+      <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
       <button className="enter-text" onClick={beginOpening} disabled={opening}>ENTER SITE <ArrowRight size={14}/></button>
     </div>
     {opening && <motion.div className="opening-bloom" initial={{ scale: .04, opacity: 0 }} animate={{ scale: 19, opacity: [0, .98, .18, 0] }} transition={{ duration: .95, ease: [0.65, 0, .35, 1], times: [0, .28, .7, 1] }} aria-hidden="true"/>}
@@ -166,7 +174,6 @@ function App() {
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
 
   return <>
-    <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" onError={() => { setMusicAvailable(false); setMusic(false); }}/>
     <InvitationMotion/>
     <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic}/>}</AnimatePresence>
     {!intro && <EnchantedTrail/>}
@@ -262,7 +269,7 @@ function App() {
       </main>
 
       <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
-      <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Pause wedding music' : 'Play wedding music'}>{music ? <Volume2/> : <VolumeX/>}<span>{music ? 'SOUND ON' : 'SOUND OFF'}</span></button>
+      <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2/> : <VolumeX/>}</button>
       {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
       <AnimatePresence>{lightbox && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><motion.div className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={`https://images.unsplash.com/${['','photo-1537633552985-df8429e8048b','photo-1523438885200-e635ba2c371e','photo-1520857014576-2c4f4c972b57','photo-1511285560929-80b456fea0bc'][lightbox]}?auto=format&fit=crop&w=1400&q=90`} alt={`Wedding memory ${lightbox}`}/><span>SHANI & ANURADHA · 0{lightbox}</span></motion.div></motion.div>}</AnimatePresence>
     </div></>;
