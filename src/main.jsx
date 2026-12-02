@@ -185,6 +185,7 @@ function App() {
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
 
   return <>
+    <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" onError={() => { setMusic(false); setMusicAvailable(false); }} />
     <InvitationMotion/>
     <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic}/>}</AnimatePresence>
     {!intro && <EnchantedTrail/>}
