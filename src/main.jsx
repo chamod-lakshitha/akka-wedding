@@ -6,7 +6,8 @@ import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Clock3, MapPin, Menu,
 import './style.css';
 
 const WEDDING_DATE = new Date('2027-04-22T10:00:00+05:30');
-const RSVP_EMAIL = 'YOUR-EMAIL@example.com';
+const RSVP_SHEET_URL = import.meta.env.VITE_RSVP_SHEET_URL || '';
+const RSVP_ATTENDANCE = 'Regretfully declines';
 const VIDEO_SRC = '/wedding-film.mp4';
 const MUSIC_SRC = '/wedding-music.mp3';
 const AGENDA = [
@@ -19,6 +20,18 @@ const AGENDA = [
 function getCountdown() {
   const distance = Math.max(0, WEDDING_DATE.getTime() - Date.now());
   return { days: Math.floor(distance / 86400000), hours: Math.floor((distance % 86400000) / 3600000), minutes: Math.floor((distance % 3600000) / 60000), seconds: Math.floor((distance % 60000) / 1000) };
+}
+
+function getInviteeName() {
+  const params = new URLSearchParams(window.location.search);
+  const rawName = params.get('guest') ?? params.get('name') ?? '';
+  const name = rawName
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/-/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b(Mr|Mrs|Ms|Dr)\s+and\s+(Mr|Mrs|Ms|Dr)\b/gi, '$1 & $2');
+  return name.slice(0, 60);
 }
 
 function useSmoothScroll() {
@@ -34,7 +47,7 @@ function useSmoothScroll() {
       const target = document.getElementById(decodeURIComponent(hash.slice(1)));
       if (!target) return;
       event.preventDefault();
-      window.history.pushState(null, '', hash);
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
       lenis.scrollTo(target, { offset: -82, duration: reducedMotion ? 0 : 1.2 });
     };
     frame = requestAnimationFrame(tick);
@@ -81,7 +94,7 @@ function EnchantedTrail() {
   </div>;
 }
 
-function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic }) {
+function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName }) {
   const [filmReady, setFilmReady] = useState(true);
   const [opening, setOpening] = useState(false);
   const openingStarted = useRef(false);
@@ -116,6 +129,7 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic }) {
       <MandalaMark className="film-ornament"/>
       <h1>Shani <i>&</i><br/>Anuradha</h1>
       <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
+      {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
       <motion.button className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></motion.button>
       <div className="film-bottom-ornament" aria-hidden="true"><span>✧</span></div>
     </div>
@@ -140,11 +154,10 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [music, setMusic] = useState(false);
   const [musicAvailable, setMusicAvailable] = useState(true);
-  const [guestName, setGuestName] = useState('');
-  const [attendance, setAttendance] = useState('Joyfully accepts');
-  const [guestCount, setGuestCount] = useState('2');
+  const [inviteeName] = useState(getInviteeName);
+  const [guestName, setGuestName] = useState(inviteeName);
   const [message, setMessage] = useState('');
-  const [rsvpSent, setRsvpSent] = useState(false);
+  const [rsvpStatus, setRsvpStatus] = useState('idle');
   const [lightbox, setLightbox] = useState(null);
   const audioRef = useRef(null);
 
@@ -163,10 +176,68 @@ function App() {
 
   const submitRsvp = (event) => {
     event.preventDefault();
-    const subject = encodeURIComponent('Wedding RSVP — Shani & Anuradha');
-    const body = encodeURIComponent(`Guest name: ${guestName}\nResponse: ${attendance}\nNumber of guests: ${guestCount}\nMessage: ${message || '—'}`);
-    window.location.href = `mailto:${RSVP_EMAIL}?subject=${subject}&body=${body}`;
-    setRsvpSent(true);
+    if (!guestName.trim()) {
+      setRsvpStatus('missing-name');
+      return;
+    }
+    if (!RSVP_SHEET_URL) {
+      setRsvpStatus('not-configured');
+      return;
+    }
+
+    setRsvpStatus('sending');
+    const token = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const target = `rsvp-sheet-${token}`;
+    const frame = document.createElement('iframe');
+    frame.name = target;
+    frame.title = 'RSVP submission';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;left:-10000px;bottom:0;width:1px;height:1px;border:0;visibility:hidden';
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = RSVP_SHEET_URL;
+    form.target = target;
+    form.style.display = 'none';
+    const values = {
+      name: guestName.trim(),
+      attendance: RSVP_ATTENDANCE,
+      // Older deployed Apps Script versions still validate this field; it remains hidden from guests.
+      guestCount: '1',
+      message: message.trim(),
+      inviteeName,
+      website: event.currentTarget.elements.namedItem('website')?.value || '',
+      token,
+    };
+    Object.entries(values).forEach(([name, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    });
+
+    let timeout;
+    const cleanup = () => {
+      window.removeEventListener('message', handleResult);
+      window.clearTimeout(timeout);
+      form.remove();
+      frame.remove();
+    };
+    const handleResult = (resultEvent) => {
+      // Apps Script can deliver its confirmation from a sandboxed frame with an opaque origin.
+      // The per-submit random token ensures this reply belongs to this RSVP request.
+      if (resultEvent.data?.token !== token) return;
+      cleanup();
+      setRsvpStatus(resultEvent.data.ok ? 'success' : 'error');
+    };
+    window.addEventListener('message', handleResult);
+    document.body.append(frame, form);
+    timeout = window.setTimeout(() => {
+      cleanup();
+      setRsvpStatus('error');
+    }, 25000);
+    form.submit();
   };
   const startMusic = () => {
     const audio = audioRef.current;
@@ -188,7 +259,7 @@ function App() {
   return <>
     <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" onError={() => { setMusic(false); setMusicAvailable(false); }} />
     <InvitationMotion/>
-    <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic}/>}</AnimatePresence>
+    <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic} inviteeName={inviteeName}/>}</AnimatePresence>
     {!intro && <EnchantedTrail/>}
 
     <div className={`site-shell ${intro ? '' : 'invitation-opened'}`}>
@@ -207,6 +278,7 @@ function App() {
           <div className="hero-mobile-art" aria-hidden="true"><img src="/couple-ring-illustration.jpeg" alt="" /></div>
           <motion.div className="hero-copy" initial={{ opacity: 0, y: 28 }} animate={!intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: 1, delay: .2 }}>
           <span className="eyebrow light">WITH THE BLESSINGS OF OUR FAMILIES</span>
+            {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
             <h1>Shani <em>&</em><br/>Anuradha</h1>
             <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
             <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
@@ -276,8 +348,17 @@ function App() {
         </section>
 
         <section className="rsvp section-wrap" id="rsvp">
-          <MandalaMark className="rsvp-decoration"/><Reveal className="rsvp-inner"><span className="eyebrow light">WE SAVED YOU A PLACE</span><h2>Will you<br/><i>celebrate with us?</i></h2><p>Kindly let us know if you can join us for this special day.</p>
-            <form className="rsvp-form" onSubmit={submitRsvp}><label>Your name<input required value={guestName} onChange={(e) => setGuestName(e.target.value)} placeholder="Full name"/></label><div className="rsvp-row"><label>Your response<select value={attendance} onChange={(e) => setAttendance(e.target.value)}><option>Joyfully accepts</option><option>Regretfully declines</option></select></label><label>Guests<select value={guestCount} onChange={(e) => setGuestCount(e.target.value)}>{[1,2,3,4,5].map((count) => <option key={count} value={count}>{count} {count === 1 ? 'guest' : 'guests'}</option>)}</select></label></div><label>A note for the couple<textarea rows="3" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Leave a little message (optional)"/></label><button className="submit-rsvp" type="submit">SEND YOUR RSVP <ArrowRight size={16}/></button>{rsvpSent && <p className="form-note">Your email app should open with your response. Please replace the placeholder RSVP email before sharing.</p>}</form>
+          <MandalaMark className="rsvp-decoration"/><Reveal className="rsvp-inner"><span className="eyebrow light">A NOTE FOR THE COUPLE</span><h2>Unable to<br/><i>celebrate with us?</i></h2><p>If you’re unable to join us, kindly send your regrets.</p>
+            <form className="rsvp-form" onSubmit={submitRsvp}>
+              <div className="rsvp-fields">
+                <label>Your name<input required maxLength="120" value={guestName} onChange={(e) => setGuestName(e.target.value)} readOnly={Boolean(inviteeName)} aria-readonly={Boolean(inviteeName)} placeholder={inviteeName ? 'Name from your invitation link' : 'Enter your full name'}/></label>
+                <label>Your response<input value={RSVP_ATTENDANCE} readOnly aria-readonly="true"/></label>
+              </div>
+              <label>A note for the couple<textarea rows="3" maxLength="1000" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Leave a little message (optional)"/></label>
+              <label className="rsvp-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex="-1" autoComplete="off"/></label>
+              <button className="submit-rsvp" type="submit" disabled={rsvpStatus === 'sending'}>{rsvpStatus === 'sending' ? 'SENDING RSVP…' : 'SEND YOUR RSVP'} <ArrowRight size={16}/></button>
+              {rsvpStatus !== 'idle' && <p className={`form-note ${rsvpStatus === 'error' || rsvpStatus === 'not-configured' || rsvpStatus === 'missing-name' ? 'form-note-error' : ''}`} role={rsvpStatus === 'error' || rsvpStatus === 'missing-name' ? 'alert' : 'status'} aria-live="polite">{{ sending: 'Sending your RSVP…', success: 'Thank you — your RSVP has been saved.', error: 'We could not save your RSVP. Please try again or contact the couple.', 'not-configured': 'Online RSVPs are not connected yet. Please contact the couple directly.', 'missing-name': 'Please enter your name.' }[rsvpStatus]}</p>}
+            </form>
           </Reveal>
         </section>
       </main>

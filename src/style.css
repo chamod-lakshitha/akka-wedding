@@ -778,3 +778,56 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
   .hero-mobile-art:before,.countdown-units>div{animation:none!important;}
   .invitation-opened .countdown-units>div{animation:none!important;}
 }
+
+/* Personalized greetings for shareable guest links (?guest=Mrs.%20Chamod). */
+.invitee-greeting{
+  max-width:100%;
+  margin:8px auto 17px;
+  color:#9a7a68;
+  font:italic 16px/1.35 'Cormorant Garamond',serif;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.invitee-greeting strong{
+  display:inline-block;
+  padding:0 .08em 2px;
+  border-bottom:1px solid rgba(182,154,107,.72);
+  color:#765457;
+  font:600 1.3em/1 'Cormorant Garamond',serif;
+  white-space:normal;
+}
+.film-center .invitee-greeting{margin:1px auto 19px;font-size:16px;}
+.hero-copy .invitee-greeting{margin:9px auto 18px;font-size:16px;}
+@media(max-width:650px){
+  .film-center .invitee-greeting{margin:-3px auto 14px;font-size:14px;}
+  .film-center .invitee-greeting strong{font-size:1.4em;}
+  .hero-copy .invitee-greeting{margin:8px auto 15px;font-size:15px;}
+}
+
+.rsvp-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;}
+.submit-rsvp:disabled{opacity:.72;cursor:wait;transform:none;}
+.form-note[role="status"]{min-height:1.4em;}
+.form-note-error{color:#8c474b!important;}
+
+/* RSVP form: keep both locked details and the optional note on a shared grid. */
+.rsvp .rsvp-inner{width:min(100%,760px);max-width:760px;margin-inline:auto;text-align:center}
+.rsvp .rsvp-inner>p{margin:0 auto;max-width:460px}
+.rsvp .rsvp-form{width:100%;max-width:700px;margin:34px auto 0;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;text-align:left}
+.rsvp .rsvp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.rsvp .rsvp-form label{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;font-size:9px;line-height:1.4;letter-spacing:1.35px}
+.rsvp .rsvp-form input,.rsvp .rsvp-form textarea{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:15px 16px;border:1px solid #d8c5b0;border-radius:2px;background:#faf6f0;color:#5b4942;font:400 15px/1.5 'DM Sans',sans-serif;letter-spacing:0;text-transform:none}
+.rsvp .rsvp-form input[readonly]{background:#f3e9df;border-color:#d5bea3;color:#765a58;cursor:default}
+.rsvp .rsvp-form textarea{min-height:112px;resize:vertical}
+.rsvp .rsvp-form input:focus-visible,.rsvp .rsvp-form textarea:focus-visible{outline:2px solid #b69a6b;outline-offset:2px}
+.rsvp .rsvp-form .submit-rsvp{min-height:56px;margin:0;border-radius:2px}
+.rsvp .rsvp-form .form-note,.rsvp .rsvp-form .rsvp-link-warning{margin:0;text-align:center;font-size:13px;line-height:1.6}
+.rsvp .rsvp-form .rsvp-link-warning{color:#8c474b}
+.rsvp .rsvp-form .submit-rsvp:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:650px){
+  .rsvp .rsvp-form{gap:17px;margin-top:28px}
+  .rsvp .rsvp-fields{grid-template-columns:minmax(0,1fr);gap:17px}
+  .rsvp .rsvp-form label{font-size:8px}
+  .rsvp .rsvp-form input,.rsvp .rsvp-form textarea{font-size:16px}
+  .rsvp.section-wrap{display:block;min-height:0;justify-content:initial;align-items:initial;padding:72px 24px 82px;background:#eee1d8;border-block:1px solid #dfcfc0;color:#5c4a43}
+  .rsvp:before{background:#eee1d8;color:#b69a6b}
+}
