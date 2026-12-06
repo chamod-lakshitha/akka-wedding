@@ -378,7 +378,7 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
   .opening-film:after{content:'';position:absolute;inset:11px;z-index:3;border:1px solid rgba(181,151,101,.38);box-shadow:inset 0 0 0 5px rgba(255,255,255,.22);pointer-events:none;}
   .film-side-art{display:none;}
   .film-center{top:calc(env(safe-area-inset-top,0px) + 50px);left:0;translate:0 0;width:100%;height:calc(100svh - 126px);padding:0 21px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:none;border-radius:0;}
-  .film-mobile-hero{display:block;position:relative;flex:none;align-self:center;width:min(100%,350px);height:clamp(155px,29svh,235px);margin:0 auto 30px;overflow:hidden;border:4px solid #fffdf8;border-radius:8px;background:#f3eadf;box-shadow:0 13px 28px rgba(101,77,58,.12);}
+  .film-mobile-hero{display:block;position:relative;flex:none;align-self:center;width:min(100%,350px);height:clamp(155px,29svh,235px);margin:0 auto 30px;overflow:hidden;border:0;border-radius:8px;background:transparent;box-shadow:none;}
   .film-mobile-hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 17%;}
   .film-mobile-hero:before{content:'✦';position:absolute;z-index:1;top:13px;right:15px;color:#d4b477;font:14px 'Cormorant Garamond',serif;text-shadow:0 0 12px rgba(255,251,225,.9);animation:film-star-glow 2.7s ease-in-out infinite;}
   .film-mobile-hero:after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(251,247,240,.4));pointer-events:none;}
@@ -441,10 +441,6 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
 .card-opening-leaf:after{content:'✧';position:absolute;top:50%;left:50%;translate:-50% -50%;color:#b69a6b;font:32px 'Cormorant Garamond',serif;text-shadow:0 0 18px rgba(212,180,124,.35);}
 .card-opening-left{left:0;transform-origin:right center;border-right:1px solid rgba(182,154,107,.75);}
 .card-opening-right{right:0;transform-origin:left center;border-left:1px solid rgba(182,154,107,.75);}
-.celebration-burst{position:absolute;z-index:22;left:50%;top:50%;width:0;height:0;pointer-events:none;}
-.celebration-burst i{position:absolute;left:0;top:0;color:#c1a064;font-style:normal;text-shadow:0 0 12px rgba(255,240,191,.9),0 0 24px rgba(217,185,118,.48);opacity:0;animation:celebration-spark .68s cubic-bezier(.16,.82,.28,1) both;}
-@keyframes celebration-spark{0%{opacity:0;transform:translate(0,0) scale(.12) rotate(-25deg)}16%{opacity:1;transform:translate(0,0) scale(1.15) rotate(0)}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.24) rotate(80deg)}}
-@media(prefers-reduced-motion:reduce){.celebration-burst{display:none;}}
 
 /* Let mobile sections follow their content; reserve screen-height for the cover. */
 @media(max-width:650px){
@@ -836,22 +832,40 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
 }
 
 /* Let the invitation film play as the opening moment, then reveal the site beneath it. */
-.site-shell{opacity:0;transform:translateY(18px) scale(.988);filter:blur(5px);transform-origin:center top;transition:opacity .9s ease,transform 1.15s cubic-bezier(.2,.75,.25,1),filter .9s ease;pointer-events:none}
+.site-shell{opacity:0;transform:translateY(8px) scale(.996);filter:blur(2px);transform-origin:center top;transition:opacity 1.4s cubic-bezier(.22,1,.36,1),transform 1.55s cubic-bezier(.22,1,.36,1),filter 1.3s ease;pointer-events:none}
 .site-shell.invitation-opened{opacity:1;transform:translateY(0) scale(1);filter:blur(0);pointer-events:auto}
 .opening-film.opening-started .film-video{opacity:.94;filter:saturate(.9) sepia(.08);transition:opacity .75s ease,filter 1s ease}
 .opening-film.opening-started .film-side-art{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
 .opening-film.opening-started.film-has-video .film-backdrop{background:linear-gradient(180deg,rgba(42,27,34,.12),rgba(42,27,34,.08) 40%,rgba(42,27,34,.28))}
-.opening-film.film-ending .film-video{opacity:.24;filter:saturate(.65) sepia(.22);transition:opacity 1s ease,filter 1s ease}
-.opening-film.film-ending.film-has-video .film-backdrop{background:radial-gradient(ellipse at 50% 48%,rgba(251,247,240,.78),rgba(251,247,240,.96) 72%)}
+.opening-film.film-ending .film-video{opacity:.38;filter:saturate(.82) sepia(.08);transition:opacity 1.5s cubic-bezier(.22,1,.36,1),filter 1.5s ease}
+.opening-film .film-backdrop{transition:opacity 1.45s ease}
+.opening-film .film-backdrop:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(251,247,240,.62),rgba(251,247,240,.92) 74%);opacity:0;transition:opacity 1.5s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.opening-film.film-ending.film-has-video .film-backdrop{background:linear-gradient(180deg,rgba(42,27,34,.12),rgba(42,27,34,.08) 40%,rgba(42,27,34,.28))}
+.opening-film.film-ending.film-has-video .film-backdrop:after{opacity:1}
 .opening-film.opening-started:not(.film-ending) .film-petals{animation:none}
-.opening-film.film-ending .film-petals{animation:petal-burst .9s ease-out both}
-.opening-film.film-ending .opening-bloom{animation:bloom-radiate 1.2s cubic-bezier(.16,.72,.25,1) both}
+.opening-film.film-ending .film-petals{animation:petal-settle 1.7s ease-out both}
+.opening-film.film-ending .opening-bloom{background:radial-gradient(circle,rgba(255,253,241,.58) 0 9%,rgba(255,249,226,.42) 18%,rgba(232,209,168,.34) 35%,rgba(185,148,107,.12) 52%,transparent 70%);box-shadow:0 0 28px 10px rgba(239,222,184,.2);animation:bloom-radiate 1.8s cubic-bezier(.22,1,.36,1) both}
+.opening-film.film-ending .opening-bloom:before{animation:opening-glint 1.8s ease-out both}
+.opening-film.film-ending .opening-bloom:after{animation:opening-ring 1.8s ease-out both}
 .skip-opening-film{position:absolute;z-index:30;top:max(22px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid rgba(255,250,238,.58);border-radius:30px;background:rgba(72,49,53,.24);backdrop-filter:blur(12px);color:#fffaf1;font-size:8px;letter-spacing:1.45px;cursor:pointer;animation:film-arrive .45s ease both}
 .skip-opening-film:hover{background:rgba(72,49,53,.48)}
-@keyframes bloom-radiate{0%{opacity:0;transform:scale(.32)}28%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes bloom-radiate{0%{opacity:0;transform:scale(.78)}24%{opacity:.48;transform:scale(.92)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes petal-settle{0%{opacity:.26;transform:scale(1)}65%{opacity:.16;transform:scale(1.035)}100%{opacity:0;transform:scale(1.06)}}
+@keyframes opening-glint{0%{opacity:0;scale:.72;rotate:-8deg}32%{opacity:.48;scale:.94;rotate:0}100%{opacity:0;scale:1.08;rotate:8deg}}
+@keyframes opening-ring{0%{opacity:0;scale:.76}28%{opacity:.3;scale:.94}100%{opacity:0;scale:1.15}}
 @media(prefers-reduced-motion:reduce){.site-shell{transition:none;transform:none;filter:none}.opening-film.opening-started .film-video,.opening-film.film-ending .film-video{transition:none}.opening-film.film-ending .opening-bloom{animation:none}.skip-opening-film{animation:none}}
 @media(max-width:650px){.invitation-film-frame{width:min(100%,390px);min-height:0;aspect-ratio:9/16;margin-inline:auto}.invitation-film-video{object-fit:cover}}
 @media(max-width:650px){
+  .opening-film:after{display:none}
+  .site-header{grid-template-columns:minmax(0,1fr) 40px auto;gap:clamp(8px,3vw,14px);align-items:center}
+  .brand{min-width:0;justify-self:start;align-self:center}
+  .menu-toggle{grid-column:2;justify-self:center;align-self:center}
+  .header-rsvp{grid-column:3;justify-self:end;align-self:center;min-width:70px;justify-content:center}
+  .site-nav{z-index:1;left:0;right:0;padding:8px 24px 16px;align-items:stretch;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility 0s linear .42s}
+  .site-nav.nav-open{transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1),visibility 0s}
+  .site-nav a{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding-inline:4px}
+  .film-mobile-hero{border:0;box-shadow:none;background:transparent}
+  .opening-film.opening-started .film-video{border:0;outline:0;box-shadow:none}
   .opening-film.opening-started .film-top,
   .opening-film.opening-started .film-center,
   .opening-film.opening-started .film-controls,

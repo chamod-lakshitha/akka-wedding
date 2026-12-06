@@ -53,7 +53,7 @@ function getInviteeName() {
 function useSmoothScroll() {
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lenis = new Lenis({ duration: reducedMotion ? 0 : 1.2, smoothWheel: !reducedMotion, wheelMultiplier: 0.85, touchMultiplier: 1.2, anchors: false });
+    const lenis = new Lenis({ duration: reducedMotion ? 0 : 1.35, smoothWheel: !reducedMotion, wheelMultiplier: 0.85, touchMultiplier: 1.2, anchors: false });
     let frame;
     const tick = (time) => { lenis.raf(time); frame = requestAnimationFrame(tick); };
     const scrollToAnchor = (event) => {
@@ -64,7 +64,8 @@ function useSmoothScroll() {
       if (!target) return;
       event.preventDefault();
       window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
-      lenis.scrollTo(target, { offset: -82, duration: reducedMotion ? 0 : 1.2 });
+      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 82;
+      lenis.scrollTo(target, { offset: -(headerHeight + 12), duration: reducedMotion ? 0 : 1.4 });
     };
     frame = requestAnimationFrame(tick);
     document.addEventListener('click', scrollToAnchor);
@@ -123,7 +124,6 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
   const responsiveVideoSrc = isMobile ? MOBILE_VIDEO_SRC : VIDEO_SRC;
   const videoSrc = openingStarted.current && openingVideoSrc.current ? openingVideoSrc.current : responsiveVideoSrc;
   const petals = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 43) % 100}%`, delay: `${(i % 9) * -1.3}s`, duration: `${9 + (i % 8)}s` })), []);
-  const celebrationSparkles = [[-118, -72], [-77, -132], [-18, -158], [54, -126], [121, -69], [143, 7], [91, 92], [25, 132], [-69, 108], [-140, 25]];
   const beginOpening = () => {
     if (openingStarted.current) return;
     openingStarted.current = true;
@@ -151,7 +151,7 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
     openingFinished.current = true;
     onEnter();
   };
-  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.025, filter: 'blur(5px)', transition: { duration: .82, ease: [0.76, 0, 0.24, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
+  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.012, filter: 'blur(2px)', transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
     {filmReady && <video ref={video} className="film-video" muted playsInline preload="metadata" poster="/couple-blessing-illustration.jpeg" src={videoSrc} onEnded={() => setCardOpening(true)} onError={() => { setFilmReady(false); if (openingStarted.current) setCardOpening(true); }} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
@@ -178,10 +178,9 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
     {cardOpening && <>
       <div className="opening-bloom" aria-hidden="true" />
       <div className="card-opening" aria-hidden="true">
-        <motion.span className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 23, mass: .72 }} />
-        <motion.span className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 23, mass: .72, delay: .04 }} onAnimationComplete={finishOpening}/>
+        <motion.span className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1] }} />
+        <motion.span className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1], delay: .12 }} onAnimationComplete={finishOpening}/>
       </div>
-      {!reducedMotion && <div className="celebration-burst" aria-hidden="true">{celebrationSparkles.map(([x, y], i) => <i key={i} style={{ '--spark-x': `${x}px`, '--spark-y': `${y}px`, animationDelay: `${i * 24}ms`, fontSize: `${12 + (i % 3) * 5}px` }}>{i % 3 === 0 ? '✦' : '✧'}</i>)}</div>}
     </>}
   </motion.div>;
 }
