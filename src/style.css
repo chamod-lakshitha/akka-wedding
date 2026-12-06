@@ -866,11 +866,11 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
   .site-nav a{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding-inline:4px}
   .film-mobile-hero{border:0;box-shadow:none;background:transparent}
   .opening-film.opening-started .film-video{border:0;outline:0;box-shadow:none}
+  .opening-film.opening-started .skip-opening-film{display:inline-flex;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(16px,env(safe-area-inset-right));padding:8px 11px;font-size:7px;opacity:.92;visibility:visible;pointer-events:auto;animation:film-arrive .45s ease both}
   .opening-film.opening-started .film-top,
   .opening-film.opening-started .film-center,
   .opening-film.opening-started .film-controls,
-  .opening-film.opening-started .film-side-art,
-  .opening-film.opening-started .skip-opening-film{opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
+  .opening-film.opening-started .film-side-art{opacity:0!important;visibility:hidden!important;animation:none!important;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
   .opening-film.opening-started .film-backdrop{opacity:0!important;transition:opacity .32s ease}
   .opening-film.opening-started .film-video{opacity:1;filter:none;transition:opacity .45s ease}
   .opening-film.opening-started .film-petals{display:none}

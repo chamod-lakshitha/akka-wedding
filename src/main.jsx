@@ -174,7 +174,7 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
       <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
       <button className="enter-text" onClick={beginOpening} disabled={opening}>ENTER SITE <ArrowRight size={14}/></button>
     </div>
-    {opening && !cardOpening && <button type="button" className="skip-opening-film" onClick={skipOpeningFilm} aria-label="Skip the opening film">SKIP FILM <ArrowRight size={14}/></button>}
+    {opening && !cardOpening && <button type="button" className="skip-opening-film" onClick={skipOpeningFilm} aria-label="Skip the opening video">SKIP VIDEO <ArrowRight size={14}/></button>}
     {cardOpening && <>
       <div className="opening-bloom" aria-hidden="true" />
       <div className="card-opening" aria-hidden="true">
@@ -199,17 +199,51 @@ function App() {
   const [rsvpStatus, setRsvpStatus] = useState('idle');
   const [lightbox, setLightbox] = useState(null);
   const audioRef = useRef(null);
+  const resumeMusicOnReturn = useRef(false);
 
   useEffect(() => { const timer = window.setInterval(() => setCountdown(getCountdown()), 1000); return () => window.clearInterval(timer); }, []);
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.2;
-    if (!music || !musicAvailable) {
+    if (!music || !musicAvailable || document.visibilityState !== 'visible' || !document.hasFocus()) {
       audio.pause();
       return;
     }
     audio.play().catch(() => setMusic(false));
+  }, [music, musicAvailable]);
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const pauseWhileAway = () => {
+      if (music && musicAvailable) resumeMusicOnReturn.current = true;
+      audio.pause();
+    };
+    const resumeWhenBack = () => {
+      if (document.visibilityState !== 'visible' || !document.hasFocus() || !resumeMusicOnReturn.current) return;
+      resumeMusicOnReturn.current = false;
+      if (!music || !musicAvailable) return;
+      audio.play().catch(() => setMusic(false));
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') pauseWhileAway();
+      else resumeWhenBack();
+    };
+
+    if (!music || !musicAvailable) resumeMusicOnReturn.current = false;
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('blur', pauseWhileAway);
+    window.addEventListener('focus', resumeWhenBack);
+    window.addEventListener('pagehide', pauseWhileAway);
+    window.addEventListener('pageshow', resumeWhenBack);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('blur', pauseWhileAway);
+      window.removeEventListener('focus', resumeWhenBack);
+      window.removeEventListener('pagehide', pauseWhileAway);
+      window.removeEventListener('pageshow', resumeWhenBack);
+    };
   }, [music, musicAvailable]);
   useEffect(() => { document.body.classList.toggle('intro-lock', intro); return () => document.body.classList.remove('intro-lock'); }, [intro]);
 
@@ -281,11 +315,18 @@ function App() {
   const startMusic = () => {
     const audio = audioRef.current;
     if (!audio || !musicAvailable) return;
-    audio.play().then(() => setMusic(true)).catch(() => setMusic(false));
+    audio.play().then(() => {
+      setMusic(true);
+      if (document.visibilityState !== 'visible' || !document.hasFocus()) {
+        resumeMusicOnReturn.current = true;
+        audio.pause();
+      }
+    }).catch(() => setMusic(false));
   };
   const toggleMusic = () => {
     const audio = audioRef.current;
     if (music) {
+      resumeMusicOnReturn.current = false;
       audio?.pause();
       setMusic(false);
       return;
