@@ -410,7 +410,7 @@ function App() {
             <h2>Our invitation,<br/><i>in motion.</i></h2>
             <p>Press play and share this little moment with us.</p>
           </Reveal>
-          <Reveal className="invitation-film-frame" delay={.12}>
+          <div className="invitation-film-frame">
             <video
               ref={invitationFilmRef}
               className="invitation-film-video"
@@ -428,7 +428,7 @@ function App() {
               <span className="poster-play"><Play size={18} fill="currentColor"/></span>
               {invitationFilmUnavailable && <span className="poster-unavailable">The wedding film is not available right now.</span>}
             </button>}
-          </Reveal>
+          </div>
         </section>
 
         <section className="welcome section-wrap" id="story">
@@ -466,7 +466,7 @@ function App() {
         <section className="gallery section-wrap" id="gallery">
           <WaterLily className="gallery-lily" />
           <Reveal className="section-title gallery-title"><span className="eyebrow">LITTLE MOMENTS, BIG MEMORIES</span><h2>Scenes from<br/><i>our story.</i></h2><p>A little wedding inspiration while we get our personal photographs ready to share.</p></Reveal>
-          <div className="gallery-grid">{GALLERY_IMAGES.map((photo, index) => { const num = index + 1; return <motion.button key={photo.src} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} initial={{ opacity: 0, y: 42, scale: .94 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .8, delay: index * .1, ease: [.22, 1, .36, 1] }} whileHover={{ y: -9, scale: 1.015 }} whileTap={{ scale: .98 }} aria-label={`Open wedding inspiration photo ${num}`}><img src={photo.src} alt={photo.alt}/><span>INSPIRATION · 0{num} <ArrowUpRight size={15}/></span></motion.button>; })}</div>
+          <div className="gallery-grid">{GALLERY_IMAGES.map((photo, index) => { const num = index + 1; return <button key={photo.src} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} aria-label={`Open wedding inspiration photo ${num}`}><img src={photo.src} alt={photo.alt}/><span>INSPIRATION · 0{num} <ArrowUpRight size={15}/></span></button>; })}</div>
         </section>
 
         <section className="rsvp section-wrap" id="rsvp">

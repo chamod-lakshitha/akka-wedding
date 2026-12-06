@@ -1312,3 +1312,14 @@ body,.site-shell{color:var(--type-primary)}
 .film-small-mandala{display:block;width:28px;height:28px;color:#829071;opacity:.82}
 @media(max-width:650px){.film-bottom-ornament{margin:auto auto 11px}.film-small-mandala{width:24px;height:24px}}
 @media(max-height:700px) and (max-width:650px){.film-bottom-ornament{display:none}}
+
+/* Mobile media card: compact landscape poster with a single stable entrance. */
+@media(max-width:650px){
+  .invitation-film-section{align-items:center}
+  .invitation-film-frame{width:min(100%,420px);min-height:0;aspect-ratio:4/3;margin-inline:auto}
+  .poster-copy{justify-content:center}
+  .gallery-grid{align-items:stretch}
+  .gallery-card,.gallery-card-2,.gallery-card-3,.gallery-card-4{margin-top:0!important;transform:none!important}
+  .gallery-card:hover img{transform:none}
+  .gallery-card:active{transform:scale(.985)!important}
+}
