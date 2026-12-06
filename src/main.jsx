@@ -9,6 +9,7 @@ const WEDDING_DATE = new Date('2027-04-22T10:00:00+05:30');
 const RSVP_SHEET_URL = import.meta.env.VITE_RSVP_SHEET_URL || '';
 const RSVP_ATTENDANCE = 'Regretfully declines';
 const VIDEO_SRC = '/wedding-film.mp4';
+const MOBILE_VIDEO_SRC = '/mobile_9x16_silent.mp4';
 const MUSIC_SRC = '/wedding-music.mp3';
 const AGENDA = [
   ['Guest arrival', 'Welcome & refreshments'],
@@ -20,6 +21,21 @@ const AGENDA = [
 function getCountdown() {
   const distance = Math.max(0, WEDDING_DATE.getTime() - Date.now());
   return { days: Math.floor(distance / 86400000), hours: Math.floor((distance % 86400000) / 3600000), minutes: Math.floor((distance % 3600000) / 60000), seconds: Math.floor((distance % 60000) / 1000) };
+}
+
+function useMobileViewport() {
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 650px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 650px)');
+    const update = () => setIsMobile(query.matches);
+    if (query.addEventListener) query.addEventListener('change', update);
+    else query.addListener(update);
+    return () => {
+      if (query.removeEventListener) query.removeEventListener('change', update);
+      else query.removeListener(update);
+    };
+  }, []);
+  return isMobile;
 }
 
 function getInviteeName() {
@@ -95,27 +111,48 @@ function EnchantedTrail() {
 }
 
 function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName }) {
+  const isMobile = useMobileViewport();
   const [filmReady, setFilmReady] = useState(true);
   const [opening, setOpening] = useState(false);
+  const [cardOpening, setCardOpening] = useState(false);
   const openingStarted = useRef(false);
   const openingFinished = useRef(false);
+  const openingVideoSrc = useRef(null);
   const reducedMotion = useReducedMotion();
   const video = useRef(null);
+  const responsiveVideoSrc = isMobile ? MOBILE_VIDEO_SRC : VIDEO_SRC;
+  const videoSrc = openingStarted.current && openingVideoSrc.current ? openingVideoSrc.current : responsiveVideoSrc;
   const petals = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 43) % 100}%`, delay: `${(i % 9) * -1.3}s`, duration: `${9 + (i % 8)}s` })), []);
   const celebrationSparkles = [[-118, -72], [-77, -132], [-18, -158], [54, -126], [121, -69], [143, 7], [91, 92], [25, 132], [-69, 108], [-140, 25]];
   const beginOpening = () => {
     if (openingStarted.current) return;
     openingStarted.current = true;
+    openingVideoSrc.current = responsiveVideoSrc;
     onStartMusic();
     setOpening(true);
+    if (!filmReady || !video.current) {
+      setCardOpening(true);
+      return;
+    }
+    try {
+      if (video.current.readyState > 0) video.current.currentTime = 0;
+      const playback = video.current.play();
+      playback?.catch(() => setCardOpening(true));
+    } catch {
+      setCardOpening(true);
+    }
+  };
+  const skipOpeningFilm = () => {
+    video.current?.pause();
+    setCardOpening(true);
   };
   const finishOpening = () => {
     if (openingFinished.current) return;
     openingFinished.current = true;
     onEnter();
   };
-  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.035, filter: 'blur(6px)', transition: { duration: .48, ease: [0.76, 0, 0.24, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
-    {filmReady && <video ref={video} className="film-video" autoPlay muted playsInline loop preload="metadata" src={VIDEO_SRC} onError={() => setFilmReady(false)} />}
+  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.025, filter: 'blur(5px)', transition: { duration: .82, ease: [0.76, 0, 0.24, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
+    {filmReady && <video ref={video} className="film-video" muted playsInline preload="metadata" poster="/couple-blessing-illustration.jpeg" src={videoSrc} onEnded={() => setCardOpening(true)} onError={() => { setFilmReady(false); if (openingStarted.current) setCardOpening(true); }} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
     <div className="film-side-art" aria-hidden="true">
@@ -137,7 +174,9 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
       <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
       <button className="enter-text" onClick={beginOpening} disabled={opening}>ENTER SITE <ArrowRight size={14}/></button>
     </div>
-    {opening && <>
+    {opening && !cardOpening && <button type="button" className="skip-opening-film" onClick={skipOpeningFilm} aria-label="Skip the opening film">SKIP FILM <ArrowRight size={14}/></button>}
+    {cardOpening && <>
+      <div className="opening-bloom" aria-hidden="true" />
       <div className="card-opening" aria-hidden="true">
         <motion.span className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 23, mass: .72 }} />
         <motion.span className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 23, mass: .72, delay: .04 }} onAnimationComplete={finishOpening}/>
@@ -149,6 +188,7 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
 
 function App() {
   useSmoothScroll();
+  const isMobileViewport = useMobileViewport();
   const [intro, setIntro] = useState(true);
   const [countdown, setCountdown] = useState(getCountdown());
   const [menuOpen, setMenuOpen] = useState(false);
@@ -301,13 +341,13 @@ function App() {
               playsInline
               preload="metadata"
               poster="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=90"
-              src={VIDEO_SRC}
+              src={isMobileViewport ? MOBILE_VIDEO_SRC : VIDEO_SRC}
               onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling.hidden = false; }}
             />
             <div className="invitation-film-fallback" hidden>
               <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=90" alt="Wedding invitation film cover"/>
               <span className="film-play-mark"><Play size={24} fill="currentColor"/></span>
-              <span className="film-missing-note">Add your wedding film as <b>public/wedding-film.mp4</b> to play it here.</span>
+              <span className="film-missing-note">Add the desktop and mobile wedding films to the public folder.</span>
             </div>
             <span className="film-frame-caption">SHANI & ANURADHA <i>·</i> 22 APRIL 2027</span>
           </Reveal>

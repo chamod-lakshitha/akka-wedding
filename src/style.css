@@ -834,3 +834,20 @@ body.intro-lock .scroll-progress,body.intro-lock .ambient-petals{opacity:0}
   .welcome-image:before{inset:-8px;border-radius:50% 50% 4px 4px}
   .welcome-image picture,.welcome-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 }
+
+/* Let the invitation film play as the opening moment, then reveal the site beneath it. */
+.site-shell{opacity:0;transform:translateY(18px) scale(.988);filter:blur(5px);transform-origin:center top;transition:opacity .9s ease,transform 1.15s cubic-bezier(.2,.75,.25,1),filter .9s ease;pointer-events:none}
+.site-shell.invitation-opened{opacity:1;transform:translateY(0) scale(1);filter:blur(0);pointer-events:auto}
+.opening-film.opening-started .film-video{opacity:.94;filter:saturate(.9) sepia(.08);transition:opacity .75s ease,filter 1s ease}
+.opening-film.opening-started .film-side-art{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+.opening-film.opening-started.film-has-video .film-backdrop{background:linear-gradient(180deg,rgba(42,27,34,.12),rgba(42,27,34,.08) 40%,rgba(42,27,34,.28))}
+.opening-film.film-ending .film-video{opacity:.24;filter:saturate(.65) sepia(.22);transition:opacity 1s ease,filter 1s ease}
+.opening-film.film-ending.film-has-video .film-backdrop{background:radial-gradient(ellipse at 50% 48%,rgba(251,247,240,.78),rgba(251,247,240,.96) 72%)}
+.opening-film.opening-started:not(.film-ending) .film-petals{animation:none}
+.opening-film.film-ending .film-petals{animation:petal-burst .9s ease-out both}
+.opening-film.film-ending .opening-bloom{animation:bloom-radiate 1.2s cubic-bezier(.16,.72,.25,1) both}
+.skip-opening-film{position:absolute;z-index:30;top:max(22px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:inline-flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid rgba(255,250,238,.58);border-radius:30px;background:rgba(72,49,53,.24);backdrop-filter:blur(12px);color:#fffaf1;font-size:8px;letter-spacing:1.45px;cursor:pointer;animation:film-arrive .45s ease both}
+.skip-opening-film:hover{background:rgba(72,49,53,.48)}
+@keyframes bloom-radiate{0%{opacity:0;transform:scale(.32)}28%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.7)}}
+@media(prefers-reduced-motion:reduce){.site-shell{transition:none;transform:none;filter:none}.opening-film.opening-started .film-video,.opening-film.film-ending .film-video{transition:none}.opening-film.film-ending .opening-bloom{animation:none}.skip-opening-film{animation:none}}
+@media(max-width:650px){.invitation-film-frame{width:min(100%,390px);min-height:0;aspect-ratio:9/16;margin-inline:auto}.invitation-film-video{object-fit:cover}}
