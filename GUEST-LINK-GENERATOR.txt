@@ -1,0 +1,61 @@
+GUEST INVITATION LINK GENERATOR
+
+Website base URL:
+https://akka-wedding-five.vercel.app/
+
+COPY-AND-PASTE PROMPT FOR AN AI
+
+Create a personalized wedding invitation link for the guest name I provide.
+
+Use this base URL:
+https://akka-wedding-five.vercel.app/
+
+Put the complete guest name in one URL query parameter named "guest". Keep
+every word and the order of the name as I typed it. Do not remove spaces,
+shorten the name, or split it into multiple parameters. URL-encode the guest
+name correctly. In particular, encode spaces as %20 (or +) and encode an
+ampersand inside the name as %26. Do not encode the base URL itself.
+
+Return the original guest name and one complete clickable invitation URL.
+Do not add other query parameters.
+
+HOW NAMES WITH MULTIPLE WORDS WORK
+
+The name stays one value. Spaces separate the words in the name; they are
+encoded for the URL rather than removed or joined together.
+
+Example:
+Guest name: Mr & Mrs De Silva
+URL value:  Mr%20%26%20Mrs%20De%20Silva
+Full link:  https://akka-wedding-five.vercel.app/?guest=Mr%20%26%20Mrs%20De%20Silva
+
+The website reads the whole value after "guest=" as the invitee name, decodes
+it, and displays it in the welcome greeting. The %26 represents the name's
+ampersand. It prevents the ampersand from being mistaken for another URL
+parameter. Spaces can appear as %20 or +; both are valid in this query string.
+The site trims extra spaces, turns hyphens into spaces, and displays a title
+pattern such as "Mr and Mrs" as "Mr & Mrs". Names are limited to 60 characters
+by the website.
+
+If the name is typed as "Mr and Mrs De Silva", the website changes the title
+phrase to "Mr & Mrs De Silva" when displaying it. Other words, such as both
+parts of "De Silva", stay intact.
+
+For reliable link creation, the AI can use this JavaScript approach:
+
+const url = new URL('https://akka-wedding-five.vercel.app/');
+url.searchParams.set('guest', guestName);
+const invitationLink = url.toString();
+
+EXAMPLES
+
+Input: Mr & Mrs De Silva
+Output: https://akka-wedding-five.vercel.app/?guest=Mr%20%26%20Mrs%20De%20Silva
+
+Input: Dr Nimal Perera
+Output: https://akka-wedding-five.vercel.app/?guest=Dr%20Nimal%20Perera
+
+Input: Ms Anne Fernando
+Output: https://akka-wedding-five.vercel.app/?guest=Ms%20Anne%20Fernando
+
+Replace the example guest name with the exact name supplied for each invitee.
