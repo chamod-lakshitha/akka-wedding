@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'motion/react';
+import { article as mArticle, button as mButton, div as mDiv, span as mSpan } from 'motion/react-m';
 import Lenis from 'lenis';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Clock3, MapPin, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
 import './style.css';
@@ -27,6 +28,15 @@ const GALLERY_IMAGES = [
 function getCountdown() {
   const distance = Math.max(0, WEDDING_DATE.getTime() - Date.now());
   return { days: Math.floor(distance / 86400000), hours: Math.floor((distance % 86400000) / 3600000), minutes: Math.floor((distance % 3600000) / 60000), seconds: Math.floor((distance % 60000) / 1000) };
+}
+
+function CountdownUnits() {
+  const [countdown, setCountdown] = useState(getCountdown);
+  useEffect(() => {
+    const timer = window.setInterval(() => setCountdown(getCountdown()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <div className="countdown-units">{Object.entries(countdown).map(([unit, value]) => <div key={unit}><strong>{String(value).padStart(2, '0')}</strong><span>{unit}</span></div>)}</div>;
 }
 
 function useMobileViewport() {
@@ -81,7 +91,7 @@ function useSmoothScroll() {
 
 function Reveal({ children, className = '', delay = 0 }) {
   const reduced = useReducedMotion();
-  return <motion.div className={className} initial={reduced ? false : { opacity: 0, y: 38, filter: 'blur(8px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: reduced ? 0 : 0.85, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
+  return <mDiv className={className} initial={reduced ? false : { opacity: 0, y: 38, filter: 'blur(8px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: reduced ? 0 : 0.85, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</mDiv>;
 }
 
 function MandalaMark({ className = '' }) {
@@ -100,12 +110,30 @@ function WaterLily({ className = '' }) {
 }
 
 function InvitationMotion() {
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
+  const progressRef = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
   const petals = useMemo(() => Array.from({ length: 11 }, (_, i) => ({ left: `${(i * 41 + 7) % 100}%`, delay: `${(i % 7) * -2.1}s`, duration: `${17 + (i % 8)}s`, size: `${5 + (i % 4)}px` })), []);
   const fireflies = useMemo(() => Array.from({ length: 17 }, (_, i) => ({ left: `${(i * 53 + 13) % 100}%`, top: `${(i * 31 + 9) % 100}%`, delay: `${(i % 8) * -1.1}s`, duration: `${5 + (i % 5)}s` })), []);
   return <>
-    <motion.div className="scroll-progress" style={{ scaleX: progress }} aria-hidden="true" />
+    <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
     <div className="ambient-petals" aria-hidden="true">{petals.map((petal, i) => <i key={i} style={{ left: petal.left, animationDelay: petal.delay, animationDuration: petal.duration, width: petal.size, height: `calc(${petal.size} * 1.45)` }} />)}</div>
     <div className="fairy-ambience" aria-hidden="true">
       {fireflies.map((fly, i) => <i className="fairy-glow" key={`glow-${i}`} style={{ left: fly.left, top: fly.top, animationDelay: fly.delay, animationDuration: fly.duration }} />)}
@@ -128,16 +156,13 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
   const [cardOpening, setCardOpening] = useState(false);
   const openingStarted = useRef(false);
   const openingFinished = useRef(false);
-  const openingVideoSrc = useRef(null);
   const reducedMotion = useReducedMotion();
   const video = useRef(null);
   const responsiveVideoSrc = isMobile ? MOBILE_VIDEO_SRC : VIDEO_SRC;
-  const videoSrc = openingStarted.current && openingVideoSrc.current ? openingVideoSrc.current : responsiveVideoSrc;
   const petals = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 43) % 100}%`, delay: `${(i % 9) * -1.3}s`, duration: `${9 + (i % 8)}s` })), []);
   const beginOpening = () => {
     if (openingStarted.current) return;
     openingStarted.current = true;
-    openingVideoSrc.current = responsiveVideoSrc;
     onStartMusic();
     setOpening(true);
     if (!filmReady || !video.current) {
@@ -145,7 +170,8 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
       return;
     }
     try {
-      if (video.current.readyState > 0) video.current.currentTime = 0;
+      video.current.src = responsiveVideoSrc;
+      video.current.load();
       const playback = video.current.play();
       playback?.catch(() => setCardOpening(true));
     } catch {
@@ -161,23 +187,23 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
     openingFinished.current = true;
     onEnter();
   };
-  return <motion.div className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.012, filter: 'blur(2px)', transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
-    {filmReady && <video ref={video} className="film-video" muted playsInline preload="metadata" poster="/couple-blessing-illustration.jpeg" src={videoSrc} onEnded={() => setCardOpening(true)} onError={() => { setFilmReady(false); if (openingStarted.current) setCardOpening(true); }} />}
+  return <mDiv className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.012, filter: 'blur(2px)', transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
+    {filmReady && <video ref={video} className="film-video" muted playsInline preload="none" poster="/couple-blessing-illustration.jpeg" onEnded={() => setCardOpening(true)} onError={() => { setFilmReady(false); if (openingStarted.current) setCardOpening(true); }} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
     <div className="film-side-art" aria-hidden="true">
-      <img className="side-art-blessing" src="/couple-blessing-illustration.jpeg" alt="" />
-      <img className="side-art-rings" src="/couple-ring-illustration.jpeg" alt="" />
+      <img className="side-art-blessing" src="/couple-blessing-illustration.jpeg" alt="" loading="lazy" decoding="async" />
+      <img className="side-art-rings" src="/couple-ring-illustration.jpeg" alt="" loading="lazy" decoding="async" />
     </div>
     <div className="film-top"><span>AN INVITATION TO FOREVER</span><span>22 · 04 · 2027</span></div>
     <div className="film-center">
-      <div className="film-mobile-hero" aria-hidden="true"><img src="/couple-blessing-illustration.jpeg" alt="" /></div>
+      <div className="film-mobile-hero" aria-hidden="true"><img src="/couple-blessing-illustration.jpeg" alt="" loading="lazy" decoding="async" /></div>
       <span className="film-kicker">TOGETHER WITH OUR FAMILIES</span>
       <WaterLily className="film-water-lily" />
       <h1>Shani <i>&</i><br/>Anuradha</h1>
       <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
       {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
-      <motion.button className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></motion.button>
+      <mButton className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></mButton>
       <div className="film-bottom-ornament" aria-hidden="true"><MandalaMark className="film-small-mandala" /></div>
     </div>
     <div className="film-controls">
@@ -188,18 +214,17 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
     {cardOpening && <>
       <div className="opening-bloom" aria-hidden="true" />
       <div className="card-opening" aria-hidden="true">
-        <motion.span className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1] }} />
-        <motion.span className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1], delay: .12 }} onAnimationComplete={finishOpening}/>
+        <mSpan className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1] }} />
+        <mSpan className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1], delay: .12 }} onAnimationComplete={finishOpening}/>
       </div>
     </>}
-  </motion.div>;
+  </mDiv>;
 }
 
 function App() {
   useSmoothScroll();
   const isMobileViewport = useMobileViewport();
   const [intro, setIntro] = useState(true);
-  const [countdown, setCountdown] = useState(getCountdown());
   const [menuOpen, setMenuOpen] = useState(false);
   const [music, setMusic] = useState(false);
   const [musicAvailable, setMusicAvailable] = useState(true);
@@ -216,7 +241,6 @@ function App() {
   const resumeMusicOnReturn = useRef(false);
   const pageIsActive = () => document.visibilityState === 'visible' && document.hasFocus();
 
-  useEffect(() => { const timer = window.setInterval(() => setCountdown(getCountdown()), 1000); return () => window.clearInterval(timer); }, []);
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -330,7 +354,11 @@ function App() {
     form.submit();
   };
   const playInvitationFilm = () => {
-    invitationFilmRef.current?.play().catch(() => setInvitationFilmUnavailable(true));
+    const video = invitationFilmRef.current;
+    if (!video) return;
+    video.src = isMobileViewport ? MOBILE_VIDEO_SRC : VIDEO_SRC;
+    video.load();
+    video.play().catch(() => setInvitationFilmUnavailable(true));
   };
   const startMusic = () => {
     const audio = audioRef.current;
@@ -372,7 +400,7 @@ function App() {
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
 
   return <>
-    <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" onError={() => { musicRequested.current = false; resumeMusicOnReturn.current = false; setMusic(false); setMusicAvailable(false); }} />
+    <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" onError={() => { musicRequested.current = false; resumeMusicOnReturn.current = false; setMusic(false); setMusicAvailable(false); }} />
     <InvitationMotion/>
     <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic} inviteeName={inviteeName}/>}</AnimatePresence>
     {!intro && <EnchantedTrail/>}
@@ -392,13 +420,13 @@ function App() {
           <WaterLily className="hero-lily" />
           <MandalaMark className="hero-mandala"/>
           <div className="hero-mobile-art" aria-hidden="true"><img src="/couple-ring-illustration.jpeg" alt="" /></div>
-          <motion.div className="hero-copy" initial={{ opacity: 0, y: 28 }} animate={!intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: 1, delay: .2 }}>
+          <mDiv className="hero-copy" initial={{ opacity: 0, y: 28 }} animate={!intro ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }} transition={{ duration: 1, delay: .2 }}>
           <span className="eyebrow light">WITH THE BLESSINGS OF OUR FAMILIES</span>
             {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
             <h1>Shani <em>&</em><br/>Anuradha</h1>
             <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
             <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
-          </motion.div>
+          </mDiv>
           <div className="hero-side-note">ARANGALA FOREST LODGE <span>·</span> SRI LANKA</div>
           <div className="hero-date"><strong>22</strong><span>APRIL<br/>2027</span></div>
           <div className="hero-scroll">SCROLL TO EXPLORE <span/></div>
@@ -416,9 +444,8 @@ function App() {
               className="invitation-film-video"
               controls
               playsInline
-              preload="metadata"
+              preload="none"
               poster="/couple-blessing-illustration.jpeg"
-              src={isMobileViewport ? MOBILE_VIDEO_SRC : VIDEO_SRC}
               onPlay={() => setInvitationFilmStarted(true)}
               onError={() => setInvitationFilmUnavailable(true)}
             />
@@ -434,14 +461,14 @@ function App() {
         <section className="welcome section-wrap" id="story">
           <WaterLily className="story-lily" />
           <Reveal className="welcome-copy"><span className="eyebrow">A NOTE FROM THE TWO OF US</span><h2>One beautiful day.<br/><i>A lifetime of love.</i></h2><p>With grateful hearts and our families by our side, we invite you to join us as we begin our forever. Your presence will make this celebration complete.</p><span className="signature">Shani <i>&</i> Anuradha</span></Reveal>
-          <Reveal className="welcome-image" delay={.12}><picture><img src="/sage-ceremony-arch.jpeg" alt="Sage green ceremony arch with ivory flowers"/></picture><span>OUR STORY · 01</span></Reveal>
+          <Reveal className="welcome-image" delay={.12}><picture><img src="/sage-ceremony-arch.jpeg" alt="Sage green ceremony arch with ivory flowers" loading="lazy" decoding="async" width="1077" height="1461"/></picture><span>OUR STORY · 01</span></Reveal>
           <MandalaMark className="welcome-asterisk" />
         </section>
 
         <section className="countdown">
           <WaterLily className="countdown-lily" />
           <div className="countdown-title"><span className="eyebrow light">UNTIL WE SAY “I DO”</span><h2>The celebration<br/><i>is almost here.</i></h2></div>
-          <div className="countdown-units">{Object.entries(countdown).map(([unit, value]) => <div key={unit}><strong>{String(value).padStart(2, '0')}</strong><span>{unit}</span></div>)}</div>
+          <CountdownUnits />
           <MandalaMark className="countdown-flower" />
         </section>
 
@@ -449,7 +476,7 @@ function App() {
           <WaterLily className="details-lily" />
           <Reveal className="section-title"><span className="eyebrow">THE CELEBRATION</span><h2>Meet us where<br/><i>the palms meet the sky.</i></h2><p>A joyful gathering beneath the trees at Arangala Forest Lodge.</p></Reveal>
           <div className="detail-grid">
-          <Reveal className="venue-photo"><img src="/hotel-entrance.png" alt="Luminous hotel entrance at night"/><span>ARANGALA FOREST LODGE · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
+          <Reveal className="venue-photo"><img src="/hotel-entrance.jpg" alt="Luminous hotel entrance at night" loading="lazy" decoding="async" width="1667" height="943"/><span>ARANGALA FOREST LODGE · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
             <Reveal className="event-card" delay={.12}>
               <span className="eyebrow">SAVE THE DATE</span><h3>Thursday, 22 April<br/>2027</h3>
               <div className="event-row"><span><Clock3/></span><div><small>THE TIME</small><b>To be announced</b></div></div>
@@ -459,14 +486,14 @@ function App() {
           </div>
           <section className="agenda" aria-labelledby="agenda-title">
             <Reveal className="agenda-heading"><span className="eyebrow">THURSDAY · 22 APRIL 2027</span><h3 id="agenda-title">The day’s agenda</h3><p>We look forward to celebrating these moments with you.</p></Reveal>
-            <div className="agenda-list">{AGENDA.map(([title, description], index) => <motion.article className="agenda-item" key={title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .65, delay: index * .08 }}><span className="agenda-number">0{index + 1}</span><span className="agenda-time">Time to be announced</span><span className="agenda-marker"/><div className="agenda-copy"><h4>{title}</h4><p>{description}</p></div></motion.article>)}</div>
+            <div className="agenda-list">{AGENDA.map(([title, description], index) => <mArticle className="agenda-item" key={title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .35 }} transition={{ duration: .65, delay: index * .08 }}><span className="agenda-number">0{index + 1}</span><span className="agenda-time">Time to be announced</span><span className="agenda-marker"/><div className="agenda-copy"><h4>{title}</h4><p>{description}</p></div></mArticle>)}</div>
           </section>
         </section>
 
         <section className="gallery section-wrap" id="gallery">
           <WaterLily className="gallery-lily" />
           <Reveal className="section-title gallery-title"><span className="eyebrow">LITTLE MOMENTS, BIG MEMORIES</span><h2>Scenes from<br/><i>our story.</i></h2><p>A little wedding inspiration while we get our personal photographs ready to share.</p></Reveal>
-          <div className="gallery-grid">{GALLERY_IMAGES.map((photo, index) => { const num = index + 1; return <button key={photo.src} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} aria-label={`Open wedding inspiration photo ${num}`}><img src={photo.src} alt={photo.alt}/><span>INSPIRATION · 0{num} <ArrowUpRight size={15}/></span></button>; })}</div>
+          <div className="gallery-grid">{GALLERY_IMAGES.map((photo, index) => { const num = index + 1; return <button key={photo.src} className={`gallery-card gallery-card-${num}`} onClick={() => setLightbox(num)} aria-label={`Open wedding inspiration photo ${num}`}><img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" width={num === 1 ? 1077 : 763} height={num === 1 ? 1461 : num === 3 ? 1104 : 1024}/><span>INSPIRATION · 0{num} <ArrowUpRight size={15}/></span></button>; })}</div>
         </section>
 
         <section className="rsvp section-wrap" id="rsvp">
@@ -489,8 +516,8 @@ function App() {
       <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
       <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2/> : <VolumeX/>}</button>
       {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
-      <AnimatePresence>{lightbox && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><motion.div className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>WEDDING INSPIRATION · 0{lightbox}</span></motion.div></motion.div>}</AnimatePresence>
+      <AnimatePresence>{lightbox && <mDiv className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><mDiv className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>WEDDING INSPIRATION · 0{lightbox}</span></mDiv></mDiv>}</AnimatePresence>
     </div></>;
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(<LazyMotion features={domAnimation}><App/></LazyMotion>);
