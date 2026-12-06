@@ -199,52 +199,56 @@ function App() {
   const [rsvpStatus, setRsvpStatus] = useState('idle');
   const [lightbox, setLightbox] = useState(null);
   const audioRef = useRef(null);
+  const musicRequested = useRef(false);
   const resumeMusicOnReturn = useRef(false);
+  const pageIsActive = () => document.visibilityState === 'visible' && document.hasFocus();
 
   useEffect(() => { const timer = window.setInterval(() => setCountdown(getCountdown()), 1000); return () => window.clearInterval(timer); }, []);
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.2;
-    if (!music || !musicAvailable || document.visibilityState !== 'visible' || !document.hasFocus()) {
-      audio.pause();
-      return;
-    }
-    audio.play().catch(() => setMusic(false));
-  }, [music, musicAvailable]);
+  }, []);
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     const pauseWhileAway = () => {
-      if (music && musicAvailable) resumeMusicOnReturn.current = true;
+      if (musicRequested.current) resumeMusicOnReturn.current = true;
       audio.pause();
     };
     const resumeWhenBack = () => {
-      if (document.visibilityState !== 'visible' || !document.hasFocus() || !resumeMusicOnReturn.current) return;
+      if (!pageIsActive() || !resumeMusicOnReturn.current || !musicRequested.current) return;
       resumeMusicOnReturn.current = false;
-      if (!music || !musicAvailable) return;
-      audio.play().catch(() => setMusic(false));
+      audio.play().then(() => setMusic(true)).catch(() => {
+        musicRequested.current = false;
+        setMusic(false);
+      });
     };
     const handleVisibility = () => {
-      if (document.visibilityState === 'hidden') pauseWhileAway();
-      else resumeWhenBack();
+      if (pageIsActive()) resumeWhenBack();
+      else pauseWhileAway();
     };
 
-    if (!music || !musicAvailable) resumeMusicOnReturn.current = false;
     document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('webkitvisibilitychange', handleVisibility);
+    document.addEventListener('freeze', pauseWhileAway);
+    document.addEventListener('resume', handleVisibility);
     window.addEventListener('blur', pauseWhileAway);
-    window.addEventListener('focus', resumeWhenBack);
+    window.addEventListener('focus', handleVisibility);
     window.addEventListener('pagehide', pauseWhileAway);
-    window.addEventListener('pageshow', resumeWhenBack);
+    window.addEventListener('pageshow', handleVisibility);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('webkitvisibilitychange', handleVisibility);
+      document.removeEventListener('freeze', pauseWhileAway);
+      document.removeEventListener('resume', handleVisibility);
       window.removeEventListener('blur', pauseWhileAway);
-      window.removeEventListener('focus', resumeWhenBack);
+      window.removeEventListener('focus', handleVisibility);
       window.removeEventListener('pagehide', pauseWhileAway);
-      window.removeEventListener('pageshow', resumeWhenBack);
+      window.removeEventListener('pageshow', handleVisibility);
     };
-  }, [music, musicAvailable]);
+  }, []);
   useEffect(() => { document.body.classList.toggle('intro-lock', intro); return () => document.body.classList.remove('intro-lock'); }, [intro]);
 
   const submitRsvp = (event) => {
@@ -315,17 +319,32 @@ function App() {
   const startMusic = () => {
     const audio = audioRef.current;
     if (!audio || !musicAvailable) return;
+    musicRequested.current = true;
+    if (!pageIsActive()) {
+      resumeMusicOnReturn.current = true;
+      audio.pause();
+      return;
+    }
     audio.play().then(() => {
+      if (!musicRequested.current) {
+        audio.pause();
+        return;
+      }
       setMusic(true);
-      if (document.visibilityState !== 'visible' || !document.hasFocus()) {
+      if (!pageIsActive()) {
         resumeMusicOnReturn.current = true;
         audio.pause();
       }
-    }).catch(() => setMusic(false));
+    }).catch(() => {
+      musicRequested.current = false;
+      resumeMusicOnReturn.current = false;
+      setMusic(false);
+    });
   };
   const toggleMusic = () => {
     const audio = audioRef.current;
-    if (music) {
+    if (musicRequested.current) {
+      musicRequested.current = false;
       resumeMusicOnReturn.current = false;
       audio?.pause();
       setMusic(false);
@@ -337,7 +356,7 @@ function App() {
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
 
   return <>
-    <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" onError={() => { setMusic(false); setMusicAvailable(false); }} />
+    <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" onError={() => { musicRequested.current = false; resumeMusicOnReturn.current = false; setMusic(false); setMusicAvailable(false); }} />
     <InvitationMotion/>
     <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic} inviteeName={inviteeName}/>}</AnimatePresence>
     {!intro && <EnchantedTrail/>}
