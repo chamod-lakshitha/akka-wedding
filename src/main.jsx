@@ -178,7 +178,7 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
       <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
       {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
       <motion.button className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></motion.button>
-      <div className="film-bottom-ornament" aria-hidden="true"><span>✧</span></div>
+      <div className="film-bottom-ornament" aria-hidden="true"><MandalaMark className="film-small-mandala" /></div>
     </div>
     <div className="film-controls">
       <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>

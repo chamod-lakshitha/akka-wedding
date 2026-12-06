@@ -1304,3 +1304,11 @@ body,.site-shell{color:var(--type-primary)}
   .poster-copy{padding:22px 18px 36px}
   .poster-lily{right:8%;top:7%;width:46px}
 }
+
+/* Small mandala detail on the opening invitation cover. */
+.film-bottom-ornament{display:flex;align-items:center;justify-content:center;gap:13px;width:min(240px,76%);margin:18px auto 0;color:#9c9b79}
+.film-bottom-ornament:before,.film-bottom-ornament:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(117,131,101,.55))}
+.film-bottom-ornament:after{transform:scaleX(-1)}
+.film-small-mandala{display:block;width:28px;height:28px;color:#829071;opacity:.82}
+@media(max-width:650px){.film-bottom-ornament{margin:auto auto 11px}.film-small-mandala{width:24px;height:24px}}
+@media(max-height:700px) and (max-width:650px){.film-bottom-ornament{display:none}}
