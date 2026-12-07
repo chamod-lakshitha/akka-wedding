@@ -1775,8 +1775,8 @@ body.lightbox-open{overflow:hidden}
 }
 @media(max-width:650px) and (max-height:760px){
   .film-center{
-    top:calc(env(safe-area-inset-top,0px) + 38px);
-    height:calc(100svh - 142px);
+    top:calc(env(safe-area-inset-top,0px) + 48px);
+    height:calc(100svh - 152px);
     padding:0 16px 8px;
   }
   .film-mobile-hero{
