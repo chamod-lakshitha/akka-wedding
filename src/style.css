@@ -1824,4 +1824,10 @@ body.lightbox-open{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   .fairy-transition-layer .fairy-traveler{opacity:1;transform:translate(-50%,-50%);}
+  .fairy-transition-layer .butterfly-wing-left{animation:reduced-motion-wing-flap 1.15s ease-in-out infinite alternate!important;}
+  .fairy-transition-layer .butterfly-wing-right{animation:reduced-motion-wing-flap 1.15s ease-in-out -575ms infinite alternate-reverse!important;}
+}
+@keyframes reduced-motion-wing-flap{
+  from{transform:rotateY(0deg) scaleY(1);}
+  to{transform:rotateY(24deg) scaleY(.94);}
 }
