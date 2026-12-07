@@ -1900,7 +1900,7 @@ body.lightbox-open{overflow:hidden}
   .film-small-mandala{width:16px;height:16px;}
 }
 @media(max-width:650px){
-  .opening-film .film-controls .enter-text{min-height:38px;padding-block:6px;}
-  .opening-film .sound-toggle{width:40px;height:40px;}
-  .opening-film .sound-toggle svg{width:16px;height:16px;}
+  .opening-film .film-controls .enter-text{min-height:34px;padding-block:4px;}
+  .opening-film .sound-toggle{width:36px;height:36px;}
+  .opening-film .sound-toggle svg{width:15px;height:15px;}
 }
