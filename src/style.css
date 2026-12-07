@@ -27,7 +27,7 @@
 
 @media(max-width:900px){.section-wrap{padding:100px 6vw}.welcome{gap:6vw;min-height:630px}.welcome-image{height:420px}.countdown{padding:60px 6vw}.detail-grid{gap:5vw}.venue-photo{height:450px}.rsvp{gap:4vw}.gallery-grid{gap:10px}}
 @media(max-width:650px){.topline{padding:0 18px;height:27px;font-size:6px;letter-spacing:1px}.topline span:first-child{max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.site-header{height:68px;padding:0 20px;grid-template-columns:1fr auto auto;gap:20px}.brand{font-size:29px}.menu-toggle{display:grid;place-items:center;border:0;background:none;color:var(--wine);padding:6px}.menu-toggle svg{width:21px}.header-rsvp{font-size:7px;padding:10px 11px}.site-nav{display:none;position:absolute;top:68px;left:0;right:0;padding:25px 24px 29px;background:rgba(249,245,239,.98);border-bottom:1px solid var(--line);box-shadow:0 15px 25px #36262612;flex-direction:column;align-items:flex-start;gap:22px}.site-nav.nav-open{display:flex}.site-nav a{font-size:13px}.hero{height:calc(89svh - 27px);min-height:610px;max-height:790px}.hero-photo{background-position:57% center}.hero-copy{margin-top:-22px;padding:0 18px}.hero-copy h1{font-size:clamp(76px,17vw,112px);letter-spacing:-2px}.hero-copy p{font-size:18px}.hero-side-note{left:15px;bottom:23px;font-size:6px}.hero-date{right:17px;bottom:21px}.hero-date strong{font-size:38px}.hero-scroll{bottom:25px;font-size:6px;white-space:nowrap}.section-wrap{padding:77px 24px}.welcome{grid-template-columns:1fr;gap:38px;min-height:0}.welcome-copy{max-width:100%;text-align:center}.welcome-copy h2,.section-title h2{font-size:53px}.welcome-copy>p{margin:0 auto}.welcome-image{height:390px;margin:0 10px}.welcome-asterisk{right:20px;top:39%;font-size:31px}.countdown{padding:56px 20px 53px;display:block;text-align:center}.countdown-title h2{font-size:47px}.countdown-units{justify-content:center;gap:clamp(11px,4vw,25px);margin-top:36px}.countdown-units>div{min-width:40px}.countdown-units strong{font-size:43px}.countdown-units span{font-size:6px;letter-spacing:1.2px}.section-title{margin-bottom:38px}.section-title h2{font-size:51px}.detail-grid{grid-template-columns:1fr;gap:34px}.venue-photo{height:370px}.event-card{padding:12px 3px}.event-card h3{font-size:44px}.timeline-block{margin-top:56px;padding-top:29px;display:block}.timeline-card{margin-top:22px;min-width:0}.gallery-grid{grid-template-columns:1fr 1fr;gap:11px}.gallery-card{height:clamp(200px,58vw,310px)}.gallery-card-2,.gallery-card-4{margin-top:25px}.rsvp{grid-template-columns:1fr;padding-top:75px;padding-bottom:76px}.rsvp-decoration{position:absolute;top:0;right:0;font-size:160px;transform:translate(24%,-19%)}.rsvp-inner h2{font-size:56px}.rsvp-row{gap:9px}.rsvp-form input,.rsvp-form select,.rsvp-form textarea{font-size:10px;padding:13px 9px}.footer{padding-top:57px}.film-top{top:19px;left:18px;right:18px;font-size:6px;letter-spacing:1.2px}.film-center h1{font-size:clamp(66px,15vw,96px);letter-spacing:-2px}.film-center p{font-size:17px}.film-controls{left:18px;right:18px;bottom:21px}.sound-toggle{padding:10px 11px}.sound-toggle span,.enter-text{font-size:7px}.music-float{right:14px;bottom:14px;width:45px;height:45px}.music-unavailable{right:16px;bottom:68px;max-width:calc(100vw - 32px)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.film-petals{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.18s!important}.film-petals{display:none}}
 @media(max-width:900px){.invitation-film-section{padding:90px 6vw;grid-template-columns:.75fr 1.25fr;gap:5vw}}
 @media(max-width:650px){.invitation-film-section{padding:76px 24px;grid-template-columns:1fr;gap:26px}.invitation-film-intro{text-align:center;margin:auto}.invitation-film-intro h2{font-size:53px;margin:16px 0}.invitation-film-intro p{margin:0 auto}.invitation-film-frame{min-height:240px;aspect-ratio:4/3}.film-play-mark{width:58px;height:58px}.film-missing-note{left:15px;right:15px;bottom:18px;font-size:8px}.film-frame-caption{top:13px;left:14px;font-size:7px}}
 
@@ -1830,4 +1830,71 @@ body.lightbox-open{overflow:hidden}
 @keyframes reduced-motion-wing-flap{
   from{transform:rotateY(0deg) scaleY(1);}
   to{transform:rotateY(24deg) scaleY(.94);}
+}
+/* Preserve the site's signature botanical motion when reduced motion is on,
+   using slower, softer loops and keeping the full-screen particle layer quiet. */
+@media(prefers-reduced-motion:reduce){
+  .invitation-opened .hero-mandala{animation:mandala-turn 72s linear infinite,mandala-glow 6s ease-in-out infinite alternate!important;}
+  .film-ornament,.film-small-mandala,.transition-mandala{animation:mandala-turn 72s linear infinite!important;}
+  .mandala-glint,.poster-mandala .mandala-glint{animation:mandala-glint-pulse 4s ease-in-out infinite alternate!important;}
+  .poster-mandala{animation:poster-mandala-turn 72s linear 1.15s infinite!important;}
+  .film-water-lily .water-lily-petals,.poster-lily .water-lily-petals{animation:reduced-motion-wing-flap 1.8s ease-in-out infinite alternate!important;}
+  .poster-butterfly-wing-left,.poster-butterfly-wing-right{animation:reduced-motion-wing-flap 1.8s ease-in-out infinite alternate!important;}
+  .welcome-asterisk,.countdown-flower,.rsvp-decoration{animation:mandala-turn 90s linear infinite!important;}
+  .poster-lily{animation:poster-lily-float 7s ease-in-out infinite!important;}
+  .poster-glint{animation:poster-glint 3.5s ease-in-out infinite alternate!important;}
+  .fairy-ambience,.ambient-petals{display:block!important;opacity:.18!important;}
+  .fairy-glow{animation:fae-pulse 9s ease-in-out infinite alternate!important;}
+  .fae-orbit{animation:fae-orbit-drift 14s ease-in-out infinite!important;}
+  .ambient-petals i{animation:ambient-petal-drift 36s linear infinite!important;}
+  .scroll-fairy{display:block!important;animation:fae-flight 24s ease-in-out infinite!important;}
+  .fairy-ambience .fairy-butterfly{animation:fae-flight 24s ease-in-out infinite!important;}
+  .opening-bloom:before,.opening-bloom:after{animation-duration:3s!important;}
+  .hero:after{animation:hero-glimmer 8s ease-in-out infinite alternate!important;}
+}
+
+/* Use the phone's vertical space for a fuller, balanced invitation composition. */
+@media(max-width:650px){
+  .film-center{
+    top:calc(env(safe-area-inset-top,0px) + 38px);
+    height:calc(100svh - 142px);
+    padding:8px 18px 12px;
+    justify-content:safe center;
+  }
+  .film-mobile-hero{
+    width:min(47vw,178px);
+    height:clamp(158px,23svh,194px);
+    margin:0 auto 12px;
+    border:1px solid rgba(182,154,107,.38);
+    border-radius:5px;
+    background:rgba(255,255,250,.34);
+    box-shadow:0 8px 22px rgba(111,94,69,.07),inset 0 0 0 4px rgba(255,255,255,.28);
+  }
+  .film-mobile-hero img{object-fit:contain;object-position:center;padding:5px;box-sizing:border-box;}
+  .film-mobile-hero:after{display:none;}
+  .film-kicker{margin-bottom:2px;font-size:8px;letter-spacing:2px;}
+  .film-water-lily{width:66px;margin:7px auto 2px;}
+  .film-center h1{font-size:clamp(54px,14vw,62px);line-height:.86;margin:7px 0 12px;}
+  .film-center p{font-size:15px;line-height:1.42;margin-bottom:11px;}
+  .film-center .open-invitation{min-height:46px;}
+  .film-center .download-invitation{min-height:42px;margin-top:7px;}
+  .film-bottom-ornament{display:flex;width:min(100px,28vw);height:22px;margin:12px auto 0;flex:none;}
+  .film-small-mandala{width:21px;height:21px;}
+}
+@media(max-width:650px) and (max-height:760px){
+  .film-mobile-hero{width:min(43vw,166px);height:clamp(148px,21svh,174px);margin-bottom:9px;}
+  .film-water-lily{width:58px;margin-top:4px;}
+  .film-center h1{font-size:clamp(50px,13vw,56px);margin:5px 0 8px;}
+  .film-center p{font-size:14px;line-height:1.34;margin-bottom:8px;}
+  .film-center .open-invitation{min-height:42px;}
+  .film-center .download-invitation{min-height:38px;margin-top:5px;}
+  .film-bottom-ornament{margin-top:8px;}
+}
+@media(max-width:650px) and (max-height:620px){
+  .film-mobile-hero{width:min(37vw,138px);height:clamp(116px,18svh,136px);margin-bottom:6px;}
+  .film-water-lily{width:48px;height:36px;margin-top:2px;}
+  .film-center h1{font-size:46px;margin:3px 0 6px;}
+  .film-center p{font-size:12px;line-height:1.25;margin-bottom:6px;}
+  .film-bottom-ornament{height:16px;margin-top:5px;}
+  .film-small-mandala{width:16px;height:16px;}
 }
