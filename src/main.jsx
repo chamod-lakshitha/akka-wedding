@@ -244,12 +244,49 @@ function downloadInvitationCard(inviteeName) {
   tracked('WITH LOVE, ALWAYS', 1503, '500 17px "Cormorant Garamond", Georgia, serif', '#454638', 5.5, 700);
 
   const safeName = (inviteeName || 'guest').normalize('NFKD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 48) || 'guest';
-  const link = document.createElement('a');
-  link.download = `shani-anuradha-invitation-${safeName}.png`;
-  link.href = canvas.toDataURL('image/png');
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  const filename = `shani-anuradha-invitation-${safeName}.png`;
+  const dataUrl = canvas.toDataURL('image/png');
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // iOS Safari ignores the anchor `download` attribute for generated files.
+  // Use its native share sheet so guests can save the invitation from there.
+  if (isAppleMobile && navigator.share && navigator.canShare) {
+    try {
+      const binary = atob(dataUrl.split(',')[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      const file = new File([bytes], filename, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Wedding invitation' }).catch(() => {});
+        return;
+      }
+    } catch {
+      // Fall through to a browser download if file sharing is unavailable.
+    }
+  }
+
+  // Older iPhones can preview the image in a tab, where it can be saved with
+  // the browser's Share or long-press menu.
+  const previewWindow = isAppleMobile ? window.open('about:blank', '_blank') : null;
+  canvas.toBlob((blob) => {
+    if (!blob) {
+      if (previewWindow) previewWindow.close();
+      return;
+    }
+    const fileUrl = URL.createObjectURL(blob);
+    if (previewWindow) {
+      previewWindow.location.href = fileUrl;
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60_000);
+      return;
+    }
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = fileUrl;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60_000);
+  }, 'image/png');
 }
 
 function saveWeddingDate(onIcsDownload = () => {}) {
