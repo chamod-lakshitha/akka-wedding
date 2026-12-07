@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'motion/react';
 import { article as mArticle, button as mButton, div as mDiv } from 'motion/react-m';
 import Lenis from 'lenis';
@@ -109,6 +110,14 @@ function WaterLily({ className = '' }) {
   return <svg className={`water-lily ${className}`} viewBox="0 0 120 90" fill="none" aria-hidden="true"><g stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"><g className="water-lily-petals"><path d="M60 68C35 68 25 50 36 39c9-9 19 1 24 17 5-16 15-26 24-17 11 11 1 29-24 29Z"/><path d="M60 66C45 51 46 32 57 27c10-5 14 8 3 39 11-31 20-41 28-33 9 9-2 25-28 33Z"/></g><path d="M26 72c20-8 48-8 68 0M35 78c17-5 33-5 50 0"/><circle cx="60" cy="61" r="3" fill="currentColor"/></g></svg>;
 }
 
+function PosterButterfly() {
+  return <svg className="poster-butterfly" viewBox="0 0 120 82" fill="none" aria-hidden="true">
+    <g className="poster-butterfly-wing poster-butterfly-wing-left"><path d="M59 40C46 34 30 8 17 12 2 18 16 43 54 45 30 46 20 66 31 71c10 4 23-14 29-27Z" fill="#e4eadb" stroke="#748468" strokeWidth="1.4"/><path d="M53 41 22 17M51 46 19 35M55 49 34 67" stroke="#b99a60" strokeWidth=".9"/></g>
+    <g className="poster-butterfly-wing poster-butterfly-wing-right"><path d="M61 40C74 34 90 8 103 12c15 6 1 31-37 33 24 1 34 21 23 26-10 4-23-14-29-27Z" fill="#e4eadb" stroke="#748468" strokeWidth="1.4"/><path d="m67 41 31-24m-29 29 32-11m-36 14 21 18" stroke="#b99a60" strokeWidth=".9"/></g>
+    <path d="M60 37c-3 10-3 20 0 29 3-9 3-19 0-29Z" fill="#738267"/><path d="M58 37c-5-7-6-10-4-13m8 13c5-7 6-10 4-13" stroke="#738267" strokeWidth="1.2" strokeLinecap="round"/><circle cx="60" cy="36" r="2.7" fill="#c5a66a"/>
+  </svg>;
+}
+
 function InvitationMotion() {
   const progressRef = useRef(null);
   useEffect(() => {
@@ -149,59 +158,110 @@ function EnchantedTrail() {
   </div>;
 }
 
-function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName }) {
+const FAIRY_SPARKS = Array.from({ length: 24 }, (_, index) => ({
+  dx: `${Math.cos((index / 24) * Math.PI * 2) * (100 + (index % 4) * 34)}px`,
+  dy: `${Math.sin((index / 24) * Math.PI * 2) * (80 + (index % 5) * 27)}px`,
+  delay: `${(index % 8) * 24}ms`,
+  size: `${3 + (index % 3) * 1.5}px`,
+}));
+const FAIRY_PETALS = Array.from({ length: 9 }, (_, index) => ({
+  dx: `${Math.cos((index / 9) * Math.PI * 2) * (45 + (index % 3) * 18)}px`,
+  dy: `${Math.sin((index / 9) * Math.PI * 2) * (42 + (index % 4) * 14)}px`,
+  delay: `${(index % 5) * 55}ms`,
+}));
+
+function MagicalButterfly() {
+  return <div className="fairy-traveler" aria-hidden="true"><span className="fairy-flight-halo" />
+  <div className="fairy-sparkle-field">{FAIRY_SPARKS.map((spark, index) => <i key={index} style={{ '--spark-dx': spark.dx, '--spark-dy': spark.dy, '--spark-delay': spark.delay, '--spark-size': spark.size }} />)}</div>
+  <div className="fairy-petal-field">{FAIRY_PETALS.map((petal, index) => <i key={index} style={{ '--petal-dx': petal.dx, '--petal-dy': petal.dy, '--petal-delay': petal.delay }} />)}</div>
+  <svg className="fairy-winged" viewBox="0 0 220 180" fill="none">
+    <defs>
+      <linearGradient id="butterfly-wing" x1="30" y1="12" x2="112" y2="150" gradientUnits="userSpaceOnUse"><stop stopColor="#fffdf2" stopOpacity=".9"/><stop offset=".52" stopColor="#dfe7d2" stopOpacity=".76"/><stop offset="1" stopColor="#aab899" stopOpacity=".56"/></linearGradient>
+      <linearGradient id="butterfly-gold" x1="80" y1="20" x2="164" y2="120" gradientUnits="userSpaceOnUse"><stop stopColor="#f8e6b2"/><stop offset="1" stopColor="#b89150"/></linearGradient>
+      <radialGradient id="butterfly-aura"><stop stopColor="#fffdf2" stopOpacity=".82"/><stop offset="1" stopColor="#dfe7d2" stopOpacity="0"/></radialGradient>
+    </defs>
+    <circle cx="110" cy="88" r="79" fill="url(#butterfly-aura)" />
+    <path className="butterfly-flight-trail" d="M10 142c27-15 45 1 53 4 9 3 18-3 14-10-4-8-20-5-21-15-1-13 24-29 53-27 15 1 25 7 35 8" stroke="url(#butterfly-gold)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2 6" opacity=".75"/>
+    <g className="butterfly-wings" stroke="#718064" strokeWidth="2.2" strokeLinejoin="round">
+      <g className="butterfly-wing butterfly-wing-left"><path d="M108 88C83 72 42 10 20 25-6 44 31 100 99 99 57 111 34 151 55 162c18 9 46-30 55-66" fill="url(#butterfly-wing)"/><path d="M103 91C77 70 40 37 22 31M100 99C67 95 41 83 25 66M105 103C76 117 64 137 59 155" stroke="#b99b63" strokeWidth="1.25" opacity=".76"/><circle cx="46" cy="47" r="2" fill="#fff6d5" stroke="none"/><circle cx="64" cy="119" r="2" fill="#fff6d5" stroke="none"/></g>
+      <g className="butterfly-wing butterfly-wing-right"><path d="M112 88C137 72 178 10 200 25c26 19-11 75-79 74 42 12 65 52 44 63-18 9-46-30-55-66" fill="url(#butterfly-wing)"/><path d="M117 91c26-21 63-54 81-60M120 99c33-4 59-16 75-33M115 103c29 14 41 34 46 52" stroke="#b99b63" strokeWidth="1.25" opacity=".76"/><circle cx="174" cy="47" r="2" fill="#fff6d5" stroke="none"/><circle cx="156" cy="119" r="2" fill="#fff6d5" stroke="none"/></g>
+    </g>
+    <path d="M110 81c-5 18-6 35 0 52 6-17 5-34 0-52Z" fill="#78876b" stroke="#56634d" strokeWidth="1.5"/>
+    <circle cx="110" cy="77" r="5.5" fill="#d8bd7b" stroke="#78876b" strokeWidth="1.5"/>
+    <path d="M107 74c-9-12-11-17-8-22m14 22c9-12 11-17 8-22" stroke="#78876b" strokeWidth="1.7" strokeLinecap="round"/>
+    <path d="M114 90 153 54" stroke="url(#butterfly-gold)" strokeWidth="2" strokeLinecap="round"/>
+    <path d="m157 44 2.6 6.3 6.4 2.7-6.4 2.6-2.6 6.4-2.7-6.4-6.3-2.6 6.3-2.7L157 44Z" fill="#fff6cf" stroke="#c5a25e" strokeWidth="1.2" className="butterfly-wand-star"/>
+  </svg></div>;
+}
+
+function OpeningFilm({ onEnter, onReveal, music, onToggleMusic, onStartMusic, inviteeName }) {
   const isMobile = useMobileViewport();
   const [filmReady, setFilmReady] = useState(true);
   const [opening, setOpening] = useState(false);
-  const [cardOpening, setCardOpening] = useState(false);
+  const [fairyTransition, setFairyTransition] = useState(false);
   const openingStarted = useRef(false);
   const openingFinished = useRef(false);
+  const transitionStarted = useRef(false);
+  const onEnterRef = useRef(onEnter);
+  const onRevealRef = useRef(onReveal);
   const reducedMotion = useReducedMotion();
   const video = useRef(null);
   const responsiveVideoSrc = isMobile ? MOBILE_VIDEO_SRC : VIDEO_SRC;
   const petals = useMemo(() => Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 43) % 100}%`, delay: `${(i % 9) * -1.3}s`, duration: `${9 + (i % 8)}s` })), []);
+  useEffect(() => { onEnterRef.current = onEnter; onRevealRef.current = onReveal; }, [onEnter, onReveal]);
+  const startFairyTransition = () => {
+    if (transitionStarted.current) return;
+    transitionStarted.current = true;
+    setFairyTransition(true);
+  };
   const beginOpening = () => {
     if (openingStarted.current) return;
     openingStarted.current = true;
     onStartMusic();
     setOpening(true);
     if (!filmReady || !video.current) {
-      setCardOpening(true);
+      startFairyTransition();
       return;
     }
     try {
       video.current.src = responsiveVideoSrc;
       video.current.load();
       const playback = video.current.play();
-      playback?.catch(() => setCardOpening(true));
+      playback?.catch(startFairyTransition);
     } catch {
-      setCardOpening(true);
+      startFairyTransition();
     }
   };
   const skipOpeningFilm = () => {
     video.current?.pause();
-    setCardOpening(true);
+    startFairyTransition();
   };
   const finishOpening = () => {
     if (openingFinished.current) return;
     openingFinished.current = true;
-    onEnter();
+    onEnterRef.current();
   };
   useEffect(() => {
-    if (!opening || cardOpening) return undefined;
+    if (!opening || fairyTransition) return undefined;
     const playbackTimeout = window.setTimeout(() => {
       video.current?.pause();
-      setCardOpening(true);
+      startFairyTransition();
     }, 15000);
     return () => window.clearTimeout(playbackTimeout);
-  }, [opening, cardOpening]);
+  }, [opening, fairyTransition]);
   useEffect(() => {
-    if (!cardOpening) return undefined;
-    const transitionTimeout = window.setTimeout(finishOpening, reducedMotion ? 100 : 2200);
-    return () => window.clearTimeout(transitionTimeout);
-  }, [cardOpening, reducedMotion]);
-  return <mDiv className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.012, filter: 'blur(2px)', transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
-    {filmReady && <video ref={video} className="film-video" muted playsInline preload="none" poster="/couple-blessing-illustration.jpeg" onEnded={() => setCardOpening(true)} onError={() => { setFilmReady(false); if (openingStarted.current) setCardOpening(true); }} />}
+    if (!fairyTransition) return undefined;
+    if (reducedMotion) {
+      onRevealRef.current();
+      finishOpening();
+      return undefined;
+    }
+    const revealTimeout = window.setTimeout(() => onRevealRef.current(), 2600);
+    const finishTimeout = window.setTimeout(finishOpening, 4000);
+    return () => { window.clearTimeout(revealTimeout); window.clearTimeout(finishTimeout); };
+  }, [fairyTransition, reducedMotion]);
+  return <mDiv className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${fairyTransition ? 'fairy-transition-active' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.04 } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
+    {filmReady && <video ref={video} className="film-video" muted playsInline preload="none" poster="/couple-blessing-illustration.jpeg" onEnded={startFairyTransition} onError={() => { setFilmReady(false); if (openingStarted.current) startFairyTransition(); }} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
     <div className="film-side-art" aria-hidden="true">
@@ -214,7 +274,7 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
       <span className="film-kicker">TOGETHER WITH OUR FAMILIES</span>
       <WaterLily className="film-water-lily" />
       <h1>Shani <i>&</i><br/>Anuradha</h1>
-      <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Arangala Forest Lodge</b></p>
+      <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Grand City Matale</b></p>
       {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
       <mButton className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></mButton>
       <div className="film-bottom-ornament" aria-hidden="true"><MandalaMark className="film-small-mandala" /></div>
@@ -223,14 +283,11 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
       <button className="sound-toggle" onClick={onToggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
       <button className="enter-text" onClick={beginOpening} disabled={opening}>ENTER SITE <ArrowRight size={14}/></button>
     </div>
-    {opening && !cardOpening && <button type="button" className="skip-opening-film" onClick={skipOpeningFilm} aria-label="Skip the opening video">SKIP VIDEO <ArrowRight size={14}/></button>}
-    {cardOpening && <>
-      <div className="opening-bloom" aria-hidden="true" />
-      <div className="card-opening" aria-hidden="true">
-        <span className="card-opening-leaf card-opening-left" />
-        <span className="card-opening-leaf card-opening-right" />
-      </div>
-    </>}
+    {opening && !fairyTransition && <button type="button" className="skip-opening-film" onClick={skipOpeningFilm} aria-label="Skip the opening video">SKIP VIDEO <ArrowRight size={14}/></button>}
+    {fairyTransition && <div className="fairy-transition-layer" aria-hidden="true">
+      <div className="fairy-magic-wash" />
+      <MagicalButterfly />
+    </div>}
   </mDiv>;
 }
 
@@ -238,6 +295,7 @@ function App() {
   useSmoothScroll();
   const isMobileViewport = useMobileViewport();
   const [intro, setIntro] = useState(true);
+  const [openingFilmVisible, setOpeningFilmVisible] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [music, setMusic] = useState(false);
   const [musicAvailable, setMusicAvailable] = useState(true);
@@ -450,15 +508,15 @@ function App() {
     }
     startMusic();
   };
-  const mapUrl = 'https://www.google.com/maps/search/?api=1&query=Arangala+Forest+Lodge+Sri+Lanka';
+  const mapUrl = 'https://share.google/zkFpnLhGdyeSh2tI3';
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
   const changeLightbox = (direction) => setLightbox((current) => current ? ((current - 1 + direction + GALLERY_IMAGES.length) % GALLERY_IMAGES.length) + 1 : current);
 
   return <>
-    <a className="skip-link" href="#main-content" onClick={(event) => { if (intro) { event.preventDefault(); setIntro(false); } }}>Skip to content</a>
+    <a className="skip-link" href="#main-content" onClick={(event) => { if (intro) { event.preventDefault(); setIntro(false); setOpeningFilmVisible(false); } }}>Skip to content</a>
     <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" onError={() => { musicRequested.current = false; resumeMusicOnReturn.current = false; setMusic(false); setMusicAvailable(false); }} />
     <InvitationMotion/>
-    <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic} inviteeName={inviteeName}/>}</AnimatePresence>
+    <AnimatePresence>{openingFilmVisible && <OpeningFilm key="opening" onReveal={() => setIntro(false)} onEnter={() => setOpeningFilmVisible(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic} inviteeName={inviteeName}/>}</AnimatePresence>
     {!intro && <EnchantedTrail/>}
 
     <div className={`site-shell ${intro ? '' : 'invitation-opened'}`}>
@@ -483,7 +541,7 @@ function App() {
             <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
             <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
           </mDiv>
-          <div className="hero-side-note">ARANGALA FOREST LODGE <span>·</span> SRI LANKA</div>
+          <div className="hero-side-note">GRAND CITY MATALE <span>·</span> SRI LANKA</div>
           <div className="hero-date"><strong>22</strong><span>APRIL<br/>2027</span></div>
           <div className="hero-scroll">SCROLL TO EXPLORE <span/></div>
         </section>
@@ -506,8 +564,15 @@ function App() {
               onError={() => setInvitationFilmUnavailable(true)}
             />
             {!invitationFilmStarted && <button type="button" className="invitation-film-poster" onClick={playInvitationFilm} aria-label="Play Shani and Anuradha’s wedding invitation film">
-              <span className="poster-copy"><span className="poster-kicker">A LITTLE FILM, A FOREVER MEMORY</span><strong>Shani <i>&</i><br/>Anuradha</strong><span className="poster-love">A lifetime of love</span><span className="poster-date">22 APRIL 2027 <b>·</b> ARANGALA FOREST LODGE</span></span>
+              <span className="poster-side-photo poster-side-photo-left" aria-hidden="true"><img src="/couple-blessing-illustration.jpeg" alt="" decoding="async" /></span>
+              <span className="poster-side-photo poster-side-photo-right" aria-hidden="true"><img src="/couple-ring-illustration.jpeg" alt="" decoding="async" /></span>
+              <PosterButterfly />
+              <span className="poster-copy"><span className="poster-kicker">A LITTLE FILM, A FOREVER MEMORY</span><strong>Shani <i>&</i><br/>Anuradha</strong><span className="poster-love">A lifetime of love</span><span className="poster-date">22 APRIL 2027 <b>·</b> GRAND CITY MATALE</span></span>
+              <MandalaMark className="poster-mandala" />
               <WaterLily className="poster-lily" />
+              <i className="poster-glint poster-glint-one" aria-hidden="true" />
+              <i className="poster-glint poster-glint-two" aria-hidden="true" />
+              <i className="poster-glint poster-glint-three" aria-hidden="true" />
               <span className="poster-play"><Play size={18} fill="currentColor"/></span>
               {invitationFilmUnavailable && <span className="poster-unavailable">The wedding film is not available right now.</span>}
             </button>}
@@ -530,13 +595,13 @@ function App() {
 
         <section className="details section-wrap" id="details">
           <WaterLily className="details-lily" />
-          <Reveal className="section-title"><span className="eyebrow">THE CELEBRATION</span><h2>Meet us where<br/><i>the palms meet the sky.</i></h2><p>A joyful gathering beneath the trees at Arangala Forest Lodge.</p></Reveal>
+          <Reveal className="section-title"><span className="eyebrow">THE CELEBRATION</span><h2>Meet us where<br/><i>the palms meet the sky.</i></h2><p>A joyful gathering beneath the trees at Grand City Matale.</p></Reveal>
           <div className="detail-grid">
-          <Reveal className="venue-photo"><img src="/hotel-entrance.jpg" alt="Luminous hotel entrance at night" loading="lazy" decoding="async" width="1667" height="943"/><span>ARANGALA FOREST LODGE · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
+          <Reveal className="venue-photo"><img src="/grand-city-matale.jpg" alt="Wedding hall interior at Grand City Matale" loading="lazy" decoding="async" width="1448" height="1086"/><span>GRAND CITY MATALE · SRI LANKA</span><a href={mapUrl} target="_blank" rel="noreferrer" aria-label="Open venue map"><ArrowUpRight/></a></Reveal>
             <Reveal className="event-card" delay={.12}>
               <span className="eyebrow">SAVE THE DATE</span><h3>Thursday, 22 April<br/>2027</h3>
               <div className="event-row"><span><Clock3/></span><div><small>THE TIME</small><b>To be announced</b></div></div>
-              <div className="event-row"><span><MapPin/></span><div><small>THE PLACE</small><b>Arangala Forest Lodge</b><p>Sri Lanka</p></div></div>
+              <div className="event-row"><span><MapPin/></span><div><small>THE PLACE</small><b>Grand City Matale</b><p>Sri Lanka</p></div></div>
               <a className="text-link" href={mapUrl} target="_blank" rel="noreferrer">FIND THE VENUE <ArrowUpRight size={14}/></a>
             </Reveal>
           </div>
@@ -569,11 +634,12 @@ function App() {
         </section>
       </main>
 
-      <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
+      <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> GRAND CITY MATALE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
       <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2/> : <VolumeX/>}</button>
       {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
-      <AnimatePresence>{lightbox && <mDiv className="lightbox" role="dialog" aria-modal="true" aria-label={`Gallery image ${lightbox} of ${GALLERY_IMAGES.length}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button ref={lightboxCloseRef} className="lightbox-close" aria-label="Close gallery"><X/></button><button className="lightbox-nav lightbox-previous" onClick={(event) => { event.stopPropagation(); changeLightbox(-1); }} aria-label="Previous image"><ChevronLeft/></button><mDiv className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }} onClick={(event) => event.stopPropagation()}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>INSPIRATION · 0{lightbox} <small>{lightbox} OF {GALLERY_IMAGES.length}</small></span></mDiv><button className="lightbox-nav lightbox-next" onClick={(event) => { event.stopPropagation(); changeLightbox(1); }} aria-label="Next image"><ChevronRight/></button></mDiv>}</AnimatePresence>
-    </div></>;
+    </div>
+    {createPortal(<AnimatePresence>{lightbox && <mDiv className="lightbox" role="dialog" aria-modal="true" aria-label={`Gallery image ${lightbox} of ${GALLERY_IMAGES.length}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button ref={lightboxCloseRef} className="lightbox-close" aria-label="Close gallery"><X/></button><button className="lightbox-nav lightbox-previous" onClick={(event) => { event.stopPropagation(); changeLightbox(-1); }} aria-label="Previous image"><ChevronLeft/></button><mDiv className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }} onClick={(event) => event.stopPropagation()}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>INSPIRATION · 0{lightbox} <small>{lightbox} OF {GALLERY_IMAGES.length}</small></span></mDiv><button className="lightbox-nav lightbox-next" onClick={(event) => { event.stopPropagation(); changeLightbox(1); }} aria-label="Next image"><ChevronRight/></button></mDiv>}</AnimatePresence>, document.body)}
+  </>;
 }
 
 createRoot(document.getElementById('root')).render(<LazyMotion features={domAnimation}><App/></LazyMotion>);

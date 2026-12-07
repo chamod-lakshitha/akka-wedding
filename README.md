@@ -7,7 +7,7 @@ A mobile-first React + Vite wedding invitation styled as an elegant digital invi
 - Bride: Shani Mapalagama
 - Groom: Anuradha Chanaka
 - Date: 22 April 2027
-- Venue: Arangala Forest Lodge
+- Venue: Grand City Matale
 - Visual direction: soft ivory, blush and antique gold, with fine mandala linework and editorial serif typography
 
 ## Run locally
@@ -32,7 +32,7 @@ The featured film section shows a photo cover until the wedding film is added. G
 1. Replace `YOUR-EMAIL@example.com` in `src/main.jsx` with the couple's RSVP email address. The RSVP form opens the guest's email application with a pre-filled response; it does not save entries to a database.
 2. Confirm and update the ceremony timings in the wedding-day timeline.
 3. Replace the couple-photo placeholders with the final photographs.
-4. Verify the exact Arangala Forest Lodge map pin and update the map URL if needed.
+4. The venue card links to the Grand City Matale location shared by the couple.
 5. Add the final wedding film to `public/wedding-film.mp4`; replace `public/wedding-music.mp3` only if you want a different track.
 
 ## Build and deploy

@@ -1001,6 +1001,9 @@ body,.site-shell{background:var(--cream);color:var(--ink)}
 .welcome-copy{width:100%;max-width:480px;justify-self:center}
 .welcome-image{width:100%;height:auto;aspect-ratio:.82;min-width:0}
 .invitation-film-section{width:100%;padding-inline:max(clamp(24px,7vw,100px),calc((100vw - 1240px)/2));}
+.invitation-film-section{min-width:0;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(28px,5vw,72px)}
+.invitation-film-intro,.invitation-film-frame{min-width:0;width:100%}
+.venue-photo{overflow:hidden}
 .details{padding-block:clamp(82px,9vw,128px)}
 .detail-grid{width:100%;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(36px,6vw,84px)}
 .venue-photo{height:auto;aspect-ratio:.82;min-width:0}
@@ -1295,7 +1298,6 @@ body,.site-shell{color:var(--type-primary)}
 /* Text-only sage invitation-film cover. */
 .invitation-film-poster{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#f2f4e9 0%,#e5ebdd 65%,#dce5d5 100%)}
 .invitation-film-poster:before{content:'';position:absolute;inset:16px;border:1px solid rgba(117,135,101,.38);pointer-events:none}
-.invitation-film-poster:after{content:'♡';position:absolute;left:50%;top:50%;translate:-50% -50%;color:rgba(122,139,105,.08);font:clamp(150px,20vw,260px)/1 'Cormorant Garamond',serif;pointer-events:none}
 .poster-copy{z-index:1;width:100%;height:100%;padding:40px;background:transparent}
 .poster-lily{z-index:2;right:7%;top:8%;opacity:.55}
 .poster-play{z-index:3}
@@ -1364,3 +1366,167 @@ body.lightbox-open{overflow:hidden}
   .lightbox-card span small{display:none}
 }
 @media(prefers-reduced-motion:reduce){.skip-link,.menu-toggle,.lightbox-close,.lightbox-nav{transition:none}}
+
+/* The drawn butterfly carries the opening film into the invitation in a gentle 4s pass. */
+.opening-film{background:#f8f6ef}
+.opening-film.fairy-transition-active{pointer-events:none}
+.opening-film.fairy-transition-active .film-video{opacity:0!important;filter:none!important;transition:opacity .4s ease!important}
+.opening-film.fairy-transition-active .film-backdrop{opacity:0!important;transition:opacity .4s ease!important}
+.opening-film.fairy-transition-active .film-petals{animation:petal-settle .45s ease-out both}
+.fairy-transition-layer{position:absolute;z-index:40;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#fffdf7 0%,#f8f6ef 70%,#eef0e6 100%);animation:fairy-field-arrive .48s ease-out both}
+.fairy-magic-wash{position:absolute;inset:-25%;opacity:0;background:radial-gradient(ellipse at 54% 44%,rgba(255,255,241,.94) 0%,rgba(238,237,205,.68) 14%,rgba(208,215,185,.3) 34%,transparent 63%);transform:scale(.35);animation:fairy-wash 4s ease-out both}
+.fairy-traveler{position:absolute;left:50%;top:50%;width:min(34vw,440px);aspect-ratio:11/9;max-height:72svh;overflow:visible;will-change:transform,opacity;animation:fairy-journey 4s cubic-bezier(.42,0,.22,1) both}
+.fairy-flight-halo{position:absolute;left:50%;top:50%;width:78%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,244,.82),rgba(234,231,194,.28) 44%,transparent 70%);filter:blur(4px);animation:fairy-halo-breathe 1.8s ease-in-out infinite alternate}
+.fairy-flight-halo:before,.fairy-flight-halo:after{content:'';position:absolute;inset:13%;border:1px solid rgba(195,163,97,.32);border-radius:50%;animation:fairy-orbit-ring 3.2s ease-out infinite}
+.fairy-flight-halo:after{inset:4%;animation-delay:1.1s}
+.fairy-winged{position:relative;z-index:1;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 14px rgba(89,103,70,.16));animation:fairy-body-float 1.7s ease-in-out infinite alternate}
+.butterfly-flight-trail{animation:butterfly-trail-dash 1.5s linear infinite}
+.butterfly-wing{transform-box:view-box;transform-origin:50% 48%;backface-visibility:visible}
+.butterfly-wing-left{animation:butterfly-flutter 340ms ease-in-out infinite alternate}
+.butterfly-wing-right{animation:butterfly-flutter 340ms ease-in-out -170ms infinite alternate-reverse}
+.butterfly-wand-star{transform-box:fill-box;transform-origin:center;animation:wand-glimmer 1.1s ease-in-out infinite alternate}
+.fairy-sparkle-field{position:absolute;z-index:1;left:50%;top:50%;width:1px;height:1px;color:#c59b48}
+.fairy-sparkle-field i{position:absolute;width:var(--spark-size);height:var(--spark-size);border-radius:50%;background:#dfbd69;box-shadow:0 0 9px 2px rgba(250,220,138,.68);opacity:0;animation:fairy-sparkle 4s ease-out var(--spark-delay) both}
+.fairy-sparkle-field i:nth-child(4n){border-radius:0;transform:rotate(45deg) scale(.8)}
+.fairy-petal-field{position:absolute;z-index:1;left:50%;top:50%;width:1px;height:1px}
+.fairy-petal-field i{position:absolute;width:6px;height:10px;border:1px solid rgba(181,151,93,.7);border-radius:90% 10% 85% 20%;background:linear-gradient(135deg,rgba(255,250,222,.85),rgba(216,223,199,.72));opacity:0;animation:fairy-petal-release 4s ease-out var(--petal-delay) both}
+.site-shell{transition:opacity .82s cubic-bezier(.22,1,.36,1),transform .82s cubic-bezier(.22,1,.36,1),filter .75s ease}
+@keyframes fairy-journey{
+  0%{opacity:0;transform:translate(calc(-50% - 72vw),-48%) scale(.5) rotate(-8deg)}
+  13%{opacity:1;transform:translate(calc(-50% - 40vw),-35%) scale(.68) rotate(-7deg)}
+  30%{opacity:1;transform:translate(calc(-50% - 17vw),-48%) scale(.86) rotate(2deg)}
+  42%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}
+  55%{opacity:1;transform:translate(-46%,-45%) scale(1.04) rotate(2deg)}
+  68%{opacity:1;transform:translate(-32%,-55%) scale(.98) rotate(-3deg)}
+  82%{opacity:1;transform:translate(5vw,-42%) scale(.82) rotate(4deg)}
+  100%{opacity:0;transform:translate(76vw,-34%) scale(.58) rotate(11deg)}
+}
+@keyframes fairy-field-arrive{from{opacity:0}to{opacity:1}}
+@keyframes mobile-photo-arrive{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes side-art-enter-left{from{opacity:0;translate:-40px 0;filter:blur(5px)}to{opacity:var(--side-art-opacity,.86);translate:0 0;filter:drop-shadow(0 16px 24px rgba(103,77,59,.08))}}
+@keyframes side-art-enter-right{from{opacity:0;translate:40px 0;filter:blur(5px)}to{opacity:var(--side-art-opacity,.86);translate:0 0;filter:drop-shadow(0 16px 24px rgba(103,77,59,.08))}}
+@keyframes butterfly-flutter{from{transform:rotateY(0deg) scaleY(1)}to{transform:rotateY(55deg) scaleY(.7)}}
+@keyframes fairy-body-float{from{transform:translateY(-6px) rotate(-1deg)}to{transform:translateY(6px) rotate(1deg)}}
+@keyframes fairy-halo-breathe{from{opacity:.35;scale:.88}to{opacity:.9;scale:1.08}}
+@keyframes fairy-orbit-ring{0%{opacity:0;scale:.72}35%{opacity:.6}100%{opacity:0;scale:1.22}}
+@keyframes butterfly-trail-dash{to{stroke-dashoffset:-32}}
+@keyframes wand-glimmer{from{opacity:.68;scale:.84}to{opacity:1;scale:1.2;filter:drop-shadow(0 0 9px #f1d38c)}}
+@keyframes fairy-wash{0%,40%{opacity:0;transform:scale(.35)}53%{opacity:.48}72%{opacity:.92;transform:scale(1)}100%{opacity:.1;transform:scale(1.36)}}
+@keyframes fairy-sparkle{0%,42%{opacity:0;transform:translate(0,0) scale(.2)}53%{opacity:.9}72%{opacity:.78;transform:translate(var(--spark-dx),var(--spark-dy)) scale(1)}100%{opacity:0;transform:translate(calc(var(--spark-dx) * 1.3),calc(var(--spark-dy) * 1.3)) scale(.2)}}
+@keyframes fairy-petal-release{0%,48%{opacity:0;transform:translate(0,0) rotate(0) scale(.3)}62%{opacity:.82}84%{opacity:.62;transform:translate(var(--petal-dx),var(--petal-dy)) rotate(110deg) scale(1)}100%{opacity:0;transform:translate(calc(var(--petal-dx) * 1.35),calc(var(--petal-dy) * 1.35)) rotate(190deg) scale(.5)}}
+@media(max-width:650px){.fairy-traveler{width:min(66vw,300px);max-height:50svh}.fairy-sparkle-field{left:67%;top:38%}}
+@media(max-width:1000px){.film-side-art img{--side-art-opacity:.72}}
+@media(max-width:650px){.film-side-art img{--side-art-opacity:.45}}
+@media(max-width:650px){.film-mobile-hero{animation:mobile-photo-arrive .95s .18s cubic-bezier(.22,1,.36,1) both}}
+@media(min-width:651px){
+  .film-side-art .side-art-blessing{animation:side-art-enter-left 1.35s .06s cubic-bezier(.22,1,.36,1) both,side-art-float 6.5s ease-in-out 1.42s infinite}
+  .film-side-art .side-art-rings{animation:side-art-enter-right 1.35s .22s cubic-bezier(.22,1,.36,1) both,side-art-float 6.5s ease-in-out 1.58s infinite}
+}
+@media(max-width:650px){
+  .film-side-art .side-art-blessing{animation:side-art-enter-left 1.2s .1s cubic-bezier(.22,1,.36,1) both,side-art-float 6.5s ease-in-out 1.3s infinite}
+  .film-side-art .side-art-rings{animation:side-art-enter-right 1.2s .28s cubic-bezier(.22,1,.36,1) both,side-art-float 6.5s ease-in-out 1.48s infinite}
+}
+.site-shell:not(.invitation-opened) .hero-photo{opacity:.35}
+.hero-photo{transition:opacity 1.5s ease}
+.invitation-opened .hero-photo{opacity:1}
+.hero-mobile-art{transition:opacity .9s ease,transform 1.1s cubic-bezier(.22,1,.36,1)}
+.site-shell:not(.invitation-opened) .hero-mobile-art{opacity:0;transform:translateY(24px) scale(.96)}
+.invitation-opened .hero-mobile-art{opacity:1;transform:translateY(0) scale(1);transition-delay:.22s}
+@media(prefers-reduced-motion:reduce){
+  .opening-film.fairy-transition-active .film-video,.opening-film.fairy-transition-active .film-backdrop{transition:none!important}
+  .opening-film.fairy-transition-active .film-petals,.fairy-magic-wash,.fairy-traveler,.fairy-flight-halo,.fairy-flight-halo:before,.fairy-flight-halo:after,.fairy-winged,.butterfly-flight-trail,.fairy-sparkle-field,.fairy-sparkle-field i,.fairy-petal-field,.fairy-petal-field i,.film-side-art img{animation:none!important}
+  .fairy-transition-layer{opacity:.92}
+  .fairy-traveler{opacity:.18;transform:translate(-50%,-50%) scale(.65)}
+  .butterfly-wing,.butterfly-wand-star,.film-mobile-hero{animation:none!important}
+}
+
+/* Sage washes and botanical light keep the spacious layout from feeling bare. */
+.invitation-film-section{
+  padding-block:clamp(68px,7.5vw,104px);
+  background:radial-gradient(ellipse at 8% 18%,rgba(184,199,165,.28),transparent 28%),radial-gradient(ellipse at 94% 88%,rgba(208,187,148,.18),transparent 25%),linear-gradient(125deg,#edf1e7 0%,#f7f5ed 53%,#e8eee2 100%);
+}
+.welcome{
+  padding-block:clamp(72px,7.5vw,108px);
+  background:radial-gradient(ellipse at 8% 83%,rgba(197,207,177,.22),transparent 28%),radial-gradient(ellipse at 92% 18%,rgba(220,204,169,.17),transparent 22%),#f8f6ef;
+}
+.details{
+  background:radial-gradient(ellipse at 88% 10%,rgba(192,204,174,.25),transparent 29%),radial-gradient(ellipse at 8% 87%,rgba(222,210,181,.16),transparent 24%),linear-gradient(135deg,#f4f3ea,#faf8f1 52%,#eef1e7);
+  padding-block:clamp(72px,7.5vw,108px);
+}
+.gallery{
+  background:radial-gradient(ellipse at 14% 10%,rgba(255,255,246,.88),transparent 30%),radial-gradient(ellipse at 88% 90%,rgba(190,205,171,.24),transparent 28%),linear-gradient(145deg,#edf1e7,#f7f5ed 53%,#e8eee2);
+  padding-block:clamp(72px,7.5vw,108px);
+}
+.invitation-film-section,.welcome,.details,.gallery{background-repeat:no-repeat;background-size:cover}
+.details-lily,.gallery-lily{opacity:.21}
+.footer{
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,rgba(195,207,178,.34),transparent 54%),linear-gradient(180deg,#eef1e7,#f7f5ed);
+  border-top:1px solid rgba(111,128,96,.16);
+}
+.lightbox>.lightbox-close{top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));left:auto;bottom:auto}
+.lightbox>.lightbox-nav{top:50%;bottom:auto;transform:translateY(-50%)}
+.lightbox>.lightbox-previous{left:max(20px,env(safe-area-inset-left));right:auto}
+.lightbox>.lightbox-next{right:max(20px,env(safe-area-inset-right));left:auto}
+@media(max-width:650px){
+  .invitation-film-section,.welcome,.details,.gallery{padding-block:62px 70px}
+  .lightbox>.lightbox-nav{top:50%;bottom:auto;transform:translateY(-50%)}
+}
+
+/* Stack the film section before the two-column layout gets cramped. */
+@media(min-width:651px) and (max-width:1050px){
+  .invitation-film-section{grid-template-columns:minmax(0,1fr);gap:32px;padding-inline:clamp(28px,8vw,84px)}
+  .invitation-film-intro{max-width:560px;margin-inline:auto;text-align:center}
+  .invitation-film-frame{width:min(100%,820px);min-height:0;aspect-ratio:16/9;margin-inline:auto}
+}
+
+/* A softly animated water lily and gold mandala accent the video-cover. */
+.poster-side-photo{position:absolute;z-index:0;top:18%;bottom:auto;width:19%;height:64%;overflow:hidden;border:1px solid rgba(117,135,101,.3);border-radius:0;background:#edf1e7;box-shadow:0 8px 22px rgba(73,88,62,.08);opacity:.2;pointer-events:none}
+.poster-side-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.poster-side-photo-left{left:8%}
+.poster-side-photo-left img{object-position:54% 22%}
+.poster-side-photo-right{right:8%}
+.poster-side-photo-right img{object-position:48% 21%}
+.poster-butterfly{position:absolute;z-index:2;top:7%;left:50%;translate:-50% 0;width:82px;height:auto;overflow:visible;color:#748468;animation:poster-butterfly-enter .85s cubic-bezier(.2,.75,.25,1) both}
+.poster-butterfly-wing{transform-box:view-box;transform-origin:50% 47%;backface-visibility:visible}
+.poster-butterfly-wing-left{animation:poster-wing-flap .42s ease-in-out infinite alternate}
+.poster-butterfly-wing-right{animation:poster-wing-flap .42s ease-in-out -.21s infinite alternate-reverse}
+.poster-mandala{position:absolute;z-index:0;left:50%;bottom:7%;translate:-50% 0;width:clamp(56px,6vw,70px);height:auto;color:#b99a5c;opacity:.54;transform-origin:center;animation:poster-mandala-rise .9s .25s ease-out both,poster-mandala-turn 36s 1.15s linear infinite}
+.poster-mandala .mandala-glint{animation:poster-glint 2.4s ease-in-out infinite alternate}
+.poster-lily{position:absolute;z-index:2;left:auto;right:12%;top:auto;bottom:5%;width:clamp(48px,5.2vw,64px);height:auto;color:#75866a;opacity:.82;animation:poster-lily-float 3.8s ease-in-out infinite}
+.poster-lily .water-lily-petals{transform-box:fill-box;transform-origin:50% 92%;animation:poster-lily-open 2.6s ease-in-out infinite alternate}
+.poster-glint{position:absolute;z-index:2;width:5px;height:5px;background:#dfc27e;rotate:45deg;box-shadow:0 0 10px 2px rgba(226,198,126,.56);animation:poster-glint 1.8s ease-in-out infinite alternate}
+.poster-glint-one{left:26%;bottom:27%}
+.poster-glint-two{left:21%;bottom:17%;width:3px;height:3px;animation-delay:.55s}
+.poster-glint-three{right:27%;bottom:30%;width:4px;height:4px;animation-delay:1s}
+@keyframes poster-mandala-turn{to{transform:rotate(360deg)}}
+@keyframes poster-mandala-rise{from{opacity:0;translate:-50% 22px}to{opacity:.64;translate:-50% 0}}
+@keyframes poster-butterfly-enter{from{opacity:0;translate:-50% -20px}to{opacity:1;translate:-50% 0}}
+@keyframes poster-wing-flap{from{transform:rotateY(0deg) scaleY(1)}to{transform:rotateY(58deg) scaleY(.76)}}
+@keyframes poster-glint{from{opacity:.25;scale:.7}to{opacity:1;scale:1.25;filter:drop-shadow(0 0 5px #e3cd91)}}
+@keyframes poster-lily-float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes poster-lily-open{from{scale:.96}to{scale:1.04}}
+@media(max-width:650px){
+  .poster-side-photo{top:auto;bottom:13%;width:27%;height:28%;border-radius:0;opacity:.2}
+  .poster-side-photo-left{left:9%}
+  .poster-side-photo-right{right:9%}
+  .poster-butterfly{top:7%;width:72px}
+  .poster-mandala{left:50%;bottom:8%;width:52px;translate:-50% 0}
+  .poster-lily{right:10%;bottom:5%;width:48px;top:auto}
+  .poster-glint-one{left:23%;bottom:27%}
+  .poster-glint-two{left:17%;bottom:17%}
+  .poster-glint-three{right:23%;bottom:30%}
+}
+@media(prefers-reduced-motion:reduce){.poster-mandala,.poster-mandala .mandala-glint,.poster-lily,.poster-lily .water-lily-petals,.poster-glint,.poster-butterfly-wing{animation:none!important}}
+
+/* Keep venue details centered, with a landscape venue image and balanced gutters. */
+.details>.section-title,.details>.detail-grid,.details>.agenda{width:min(100%,1120px);margin-inline:auto}
+.details>.section-title>p{margin-bottom:clamp(20px,3vw,36px)}
+.detail-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(36px,5vw,72px)}
+.venue-photo{aspect-ratio:1.28;height:auto;min-width:0}
+@media(min-width:651px) and (max-width:900px){
+  .detail-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+  .venue-photo{width:min(100%,760px);aspect-ratio:1.28;margin-inline:auto}
+  .event-card{width:min(100%,570px);margin-inline:auto}
+}
