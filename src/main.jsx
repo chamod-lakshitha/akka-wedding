@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'motion/react';
-import { article as mArticle, button as mButton, div as mDiv, span as mSpan } from 'motion/react-m';
+import { article as mArticle, button as mButton, div as mDiv } from 'motion/react-m';
 import Lenis from 'lenis';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Clock3, MapPin, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock3, MapPin, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
 import './style.css';
 
 const WEDDING_DATE = new Date('2027-04-22T10:00:00+05:30');
@@ -187,6 +187,19 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
     openingFinished.current = true;
     onEnter();
   };
+  useEffect(() => {
+    if (!opening || cardOpening) return undefined;
+    const playbackTimeout = window.setTimeout(() => {
+      video.current?.pause();
+      setCardOpening(true);
+    }, 15000);
+    return () => window.clearTimeout(playbackTimeout);
+  }, [opening, cardOpening]);
+  useEffect(() => {
+    if (!cardOpening) return undefined;
+    const transitionTimeout = window.setTimeout(finishOpening, reducedMotion ? 100 : 2200);
+    return () => window.clearTimeout(transitionTimeout);
+  }, [cardOpening, reducedMotion]);
   return <mDiv className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${cardOpening ? 'film-ending' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.012, filter: 'blur(2px)', transition: { duration: 1.25, ease: [0.22, 1, 0.36, 1] } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
     {filmReady && <video ref={video} className="film-video" muted playsInline preload="none" poster="/couple-blessing-illustration.jpeg" onEnded={() => setCardOpening(true)} onError={() => { setFilmReady(false); if (openingStarted.current) setCardOpening(true); }} />}
     <div className="film-backdrop" />
@@ -214,8 +227,8 @@ function OpeningFilm({ onEnter, music, onToggleMusic, onStartMusic, inviteeName 
     {cardOpening && <>
       <div className="opening-bloom" aria-hidden="true" />
       <div className="card-opening" aria-hidden="true">
-        <mSpan className="card-opening-leaf card-opening-left" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: -112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1] }} />
-        <mSpan className="card-opening-leaf card-opening-right" initial={{ rotateY: 0, opacity: 1 }} animate={{ rotateY: 112, opacity: 0 }} transition={reducedMotion ? { duration: 0 } : { type: 'tween', duration: 1.35, ease: [.22, .72, .25, 1], delay: .12 }} onAnimationComplete={finishOpening}/>
+        <span className="card-opening-leaf card-opening-left" />
+        <span className="card-opening-leaf card-opening-right" />
       </div>
     </>}
   </mDiv>;
@@ -237,6 +250,8 @@ function App() {
   const [invitationFilmUnavailable, setInvitationFilmUnavailable] = useState(false);
   const audioRef = useRef(null);
   const invitationFilmRef = useRef(null);
+  const menuToggleRef = useRef(null);
+  const lightboxCloseRef = useRef(null);
   const musicRequested = useRef(false);
   const resumeMusicOnReturn = useRef(false);
   const pageIsActive = () => document.visibilityState === 'visible' && document.hasFocus();
@@ -287,6 +302,45 @@ function App() {
     };
   }, []);
   useEffect(() => { document.body.classList.toggle('intro-lock', intro); return () => document.body.classList.remove('intro-lock'); }, [intro]);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const previouslyFocused = document.activeElement;
+    document.body.classList.add('lightbox-open');
+    lightboxCloseRef.current?.focus();
+    const handleLightboxKeys = (event) => {
+      if (event.key === 'Escape') setLightbox(null);
+      if (event.key === 'ArrowRight') setLightbox((current) => current ? (current % GALLERY_IMAGES.length) + 1 : current);
+      if (event.key === 'ArrowLeft') setLightbox((current) => current ? ((current + GALLERY_IMAGES.length - 2) % GALLERY_IMAGES.length) + 1 : current);
+      if (event.key === 'Tab') {
+        const controls = [lightboxCloseRef.current, ...document.querySelectorAll('.lightbox-nav')].filter(Boolean);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleLightboxKeys);
+    return () => {
+      document.body.classList.remove('lightbox-open');
+      document.removeEventListener('keydown', handleLightboxKeys);
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+    };
+  }, [lightbox]);
 
   const submitRsvp = (event) => {
     event.preventDefault();
@@ -398,8 +452,10 @@ function App() {
   };
   const mapUrl = 'https://www.google.com/maps/search/?api=1&query=Arangala+Forest+Lodge+Sri+Lanka';
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
+  const changeLightbox = (direction) => setLightbox((current) => current ? ((current - 1 + direction + GALLERY_IMAGES.length) % GALLERY_IMAGES.length) + 1 : current);
 
   return <>
+    <a className="skip-link" href="#main-content" onClick={(event) => { if (intro) { event.preventDefault(); setIntro(false); } }}>Skip to content</a>
     <audio ref={audioRef} src={MUSIC_SRC} loop preload="none" onError={() => { musicRequested.current = false; resumeMusicOnReturn.current = false; setMusic(false); setMusicAvailable(false); }} />
     <InvitationMotion/>
     <AnimatePresence>{intro && <OpeningFilm key="opening" onEnter={() => setIntro(false)} music={music} onToggleMusic={toggleMusic} onStartMusic={startMusic} inviteeName={inviteeName}/>}</AnimatePresence>
@@ -409,12 +465,12 @@ function App() {
       <div className="topline"><span>SHANI MAPALAGAMA <b>×</b> ANURADHA CHANAKA</span><span>THURSDAY, 22 APRIL 2027</span></div>
       <header className="site-header">
         <a className="brand" href="#home" aria-label="Shani and Anuradha home">S<span>&</span>A<small>THE WEDDING</small></a>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X/> : <Menu/>}</button>
-        <nav className={menuOpen ? 'site-nav nav-open' : 'site-nav'}>{navLinks.map(([name, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{name}</a>)}</nav>
+        <button ref={menuToggleRef} className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="primary-navigation">{menuOpen ? <X/> : <Menu/>}</button>
+        <nav id="primary-navigation" className={menuOpen ? 'site-nav nav-open' : 'site-nav'} aria-label="Main navigation">{navLinks.map(([name, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{name}</a>)}</nav>
         <a className="header-rsvp" href="#rsvp">RSVP <ArrowUpRight size={14}/></a>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex="-1">
         <section className="hero" id="home">
           <div className="hero-photo"/><div className="hero-film"/>
           <WaterLily className="hero-lily" />
@@ -516,7 +572,7 @@ function App() {
       <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> ARANGALA FOREST LODGE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
       <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2/> : <VolumeX/>}</button>
       {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
-      <AnimatePresence>{lightbox && <mDiv className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button aria-label="Close gallery"><X/></button><mDiv className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>WEDDING INSPIRATION · 0{lightbox}</span></mDiv></mDiv>}</AnimatePresence>
+      <AnimatePresence>{lightbox && <mDiv className="lightbox" role="dialog" aria-modal="true" aria-label={`Gallery image ${lightbox} of ${GALLERY_IMAGES.length}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button ref={lightboxCloseRef} className="lightbox-close" aria-label="Close gallery"><X/></button><button className="lightbox-nav lightbox-previous" onClick={(event) => { event.stopPropagation(); changeLightbox(-1); }} aria-label="Previous image"><ChevronLeft/></button><mDiv className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }} onClick={(event) => event.stopPropagation()}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>INSPIRATION · 0{lightbox} <small>{lightbox} OF {GALLERY_IMAGES.length}</small></span></mDiv><button className="lightbox-nav lightbox-next" onClick={(event) => { event.stopPropagation(); changeLightbox(1); }} aria-label="Next image"><ChevronRight/></button></mDiv>}</AnimatePresence>
     </div></>;
 }
 

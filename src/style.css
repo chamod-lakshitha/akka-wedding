@@ -547,8 +547,11 @@ body,.site-shell{background:var(--cream);color:var(--ink)}
 .card-opening-leaf{position:absolute;top:0;bottom:0;width:50.2%;display:block;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#fffdf8 0%,#f8f1e8 72%,#eee2d1 100%);backface-visibility:hidden;transform-style:preserve-3d;box-shadow:0 0 34px rgba(83,58,47,.13);}
 .card-opening-leaf:before{content:'';position:absolute;inset:14px;border:1px solid rgba(182,154,107,.55);box-shadow:inset 0 0 0 4px rgba(255,255,255,.42);}
 .card-opening-leaf:after{content:'✧';position:absolute;top:50%;left:50%;translate:-50% -50%;color:#b69a6b;font:32px 'Cormorant Garamond',serif;text-shadow:0 0 18px rgba(212,180,124,.35);}
-.card-opening-left{left:0;transform-origin:right center;border-right:1px solid rgba(182,154,107,.75);}
-.card-opening-right{right:0;transform-origin:left center;border-left:1px solid rgba(182,154,107,.75);}
+.card-opening-left{left:0;transform-origin:right center;border-right:1px solid rgba(182,154,107,.75);animation:card-open-left 1.35s cubic-bezier(.22,.72,.25,1) both;will-change:transform,opacity;}
+.card-opening-right{right:0;transform-origin:left center;border-left:1px solid rgba(182,154,107,.75);animation:card-open-right 1.35s cubic-bezier(.22,.72,.25,1) .12s both;will-change:transform,opacity;}
+@keyframes card-open-left{from{transform:rotateY(0);opacity:1}to{transform:rotateY(-112deg);opacity:0}}
+@keyframes card-open-right{from{transform:rotateY(0);opacity:1}to{transform:rotateY(112deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card-opening-leaf{animation-duration:.01ms!important;animation-delay:0s!important;}}
 
 /* Let mobile sections follow their content; reserve screen-height for the cover. */
 @media(max-width:650px){
@@ -1331,3 +1334,33 @@ body,.site-shell{color:var(--type-primary)}
 /* Keep the footer return link in the shared sage control palette. */
 .footer>a{color:var(--type-primary);border-color:rgba(104,118,94,.5);transition:color .2s,border-color .2s}
 .footer>a:hover,.footer>a:focus-visible{color:var(--control-sage);border-color:var(--control-sage)}
+
+/* Keyboard and touch refinements for navigation and gallery viewing. */
+.skip-link{position:fixed;z-index:1400;top:12px;left:12px;padding:12px 16px;transform:translateY(calc(-100% - 20px));border:1px solid #a6b098;background:#f7f6ed;color:#4f5d48;box-shadow:0 8px 24px rgba(45,58,39,.16);font:500 12px 'DM Sans',sans-serif;transition:transform .2s ease}
+.skip-link:focus{transform:translateY(0)}
+main:focus{outline:none}
+body.lightbox-open{overflow:hidden}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #829071;outline-offset:3px}
+.menu-toggle{transition:background .2s ease,border-color .2s ease,color .2s ease}
+.menu-toggle[aria-expanded="true"]{background:#e9eee2;border-color:#aeb69f;color:#4f5d48}
+.lightbox{overscroll-behavior:contain;touch-action:pan-y}
+.lightbox-close,.lightbox-nav{position:absolute;z-index:2;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(245,242,228,.38);border-radius:50%;background:rgba(38,48,35,.42);color:#fffdf6;cursor:pointer;backdrop-filter:blur(10px);transition:background .2s ease,transform .2s ease,border-color .2s ease}
+.lightbox-close{top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right))}
+.lightbox-nav{top:50%;transform:translateY(-50%)}
+.lightbox-previous{left:max(18px,env(safe-area-inset-left))}
+.lightbox-next{right:max(18px,env(safe-area-inset-right))}
+.lightbox-close:hover,.lightbox-nav:hover{background:#68765e;border-color:#dbe2d0}
+.lightbox-card{width:min(900px,calc(100vw - 160px));max-width:none}
+.lightbox-card span{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.lightbox-card span small{color:#d2d5c5;font:500 8px 'DM Sans',sans-serif;letter-spacing:1.5px;white-space:nowrap}
+@media(max-width:650px){
+  .lightbox{padding:70px 16px 28px}
+  .lightbox-card{width:100%;max-width:100%;max-height:calc(100svh - 112px)}
+  .lightbox-card img{max-height:calc(100svh - 155px)}
+  .lightbox-nav{top:auto;bottom:max(18px,env(safe-area-inset-bottom));width:44px;height:44px;transform:none}
+  .lightbox-previous{left:max(18px,env(safe-area-inset-left))}
+  .lightbox-next{right:max(18px,env(safe-area-inset-right))}
+  .lightbox-card span{padding:0 56px;justify-content:center;text-align:center}
+  .lightbox-card span small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.skip-link,.menu-toggle,.lightbox-close,.lightbox-nav{transition:none}}
