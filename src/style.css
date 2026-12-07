@@ -1899,3 +1899,8 @@ body.lightbox-open{overflow:hidden}
   .film-bottom-ornament{height:16px;margin-top:5px;}
   .film-small-mandala{width:16px;height:16px;}
 }
+@media(max-width:650px){
+  .opening-film .film-controls .enter-text{min-height:38px;padding-block:6px;}
+  .opening-film .sound-toggle{width:40px;height:40px;}
+  .opening-film .sound-toggle svg{width:16px;height:16px;}
+}
