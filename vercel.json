@@ -1,0 +1,11 @@
+{
+  "headers": [
+    {
+      "source": "/shani_anuradha_wedding.ics",
+      "headers": [
+        { "key": "Content-Type", "value": "text/calendar; charset=utf-8" },
+        { "key": "Content-Disposition", "value": "inline; filename=shani_anuradha_wedding.ics" }
+      ]
+    }
+  ]
+}

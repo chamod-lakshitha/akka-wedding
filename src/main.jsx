@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, LazyMotion, domAnimation, useReducedMotion } from 'motion/react';
 import { article as mArticle, button as mButton, div as mDiv } from 'motion/react-m';
 import Lenis from 'lenis';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Clock3, MapPin, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Download, MapPin, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
 import './style.css';
 
 const WEDDING_DATE = new Date('2027-04-22T10:00:00+05:30');
@@ -63,8 +63,263 @@ function getInviteeName() {
     .replace(/-/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/\b(Mr|Mrs|Ms|Dr)\s+and\s+(Mr|Mrs|Ms|Dr)\b/gi, '$1 & $2');
+    .replace(/\b(Mr|Mrs|Ms|Dr)\.?\s+and\s+(Mr|Mrs|Ms|Dr)\.?\b/gi, '$1. & $2.')
+    .replace(/\b(Mr|Mrs|Ms|Dr)\b\.?(?=\s)/gi, '$1.');
   return name.slice(0, 60);
+}
+
+function drawInvitationMandala(ctx, x, y, radius, alpha = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#b27a32';
+  ctx.fillStyle = '#b27a32';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let index = 0; index < 12; index += 1) {
+    ctx.save();
+    ctx.rotate((index * Math.PI) / 6);
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * .12);
+    ctx.bezierCurveTo(-radius * .34, -radius * .42, -radius * .31, -radius * .78, 0, -radius * .91);
+    ctx.bezierCurveTo(radius * .31, -radius * .78, radius * .34, -radius * .42, 0, -radius * .12);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * .25, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * .065, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawInvitationButterfly(ctx, x, y, size, alpha = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 120, size / 82);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#e8eddf';
+  ctx.strokeStyle = '#657b59';
+  ctx.lineWidth = 1.7;
+  const wings = [
+    ['M59 40C46 34 30 8 17 12 2 18 16 43 54 45 30 46 20 66 31 71c10 4 23-14 29-27Z', 'M61 40C74 34 90 8 103 12c15 6 1 31-37 33 24 1 34 21 23 26-10 4-23-14-29-27Z'],
+  ];
+  wings[0].forEach((pathData) => {
+    const path = new Path2D(pathData);
+    ctx.fill(path);
+    ctx.stroke(path);
+  });
+  ctx.strokeStyle = '#879775';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(53, 41); ctx.lineTo(22, 17);
+  ctx.moveTo(51, 46); ctx.lineTo(19, 35);
+  ctx.moveTo(67, 41); ctx.lineTo(98, 17);
+  ctx.moveTo(69, 46); ctx.lineTo(101, 35);
+  ctx.stroke();
+  ctx.fillStyle = '#657b59';
+  ctx.beginPath();
+  ctx.ellipse(60, 51, 2.4, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#657b59';
+  ctx.beginPath();
+  ctx.moveTo(59, 40); ctx.quadraticCurveTo(50, 30, 54, 26);
+  ctx.moveTo(61, 40); ctx.quadraticCurveTo(70, 30, 66, 26);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function downloadInvitationCard(inviteeName) {
+  const width = 1200;
+  const height = 1680;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const paper = ctx.createLinearGradient(0, 0, width, height);
+  paper.addColorStop(0, '#ffffff');
+  paper.addColorStop(.5, '#fffefd');
+  paper.addColorStop(1, '#f8faf5');
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, width, height);
+  const glow = ctx.createRadialGradient(width * .5, height * .46, 20, width * .5, height * .46, 760);
+  glow.addColorStop(0, 'rgba(255,255,255,.72)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = '#a87835';
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(45, 45, width - 90, height - 90);
+  ctx.strokeStyle = 'rgba(135,126,78,.62)';
+  ctx.lineWidth = 1.3;
+  ctx.strokeRect(67, 67, width - 134, height - 134);
+  // Small engraved corner stars echo the reference card’s fine gold frame.
+  ctx.save();
+  ctx.fillStyle = 'rgba(178,122,50,.88)';
+  [[67, 67], [width - 67, 67], [67, height - 67], [width - 67, height - 67]].forEach(([x, y]) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(0, -10); ctx.lineTo(2, -2); ctx.lineTo(10, 0); ctx.lineTo(2, 2);
+    ctx.lineTo(0, 10); ctx.lineTo(-2, 2); ctx.lineTo(-10, 0); ctx.lineTo(-2, -2);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+  drawInvitationMandala(ctx, width / 2, 132, 54, .94);
+  drawInvitationButterfly(ctx, 1000, 164, 58, .7);
+  drawInvitationButterfly(ctx, 1000, 1485, 72, .58);
+
+  const centered = (text, y, font, color, maxWidth = 960) => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.font = font;
+    ctx.fillText(text, width / 2, y, maxWidth);
+  };
+  const tracked = (text, y, font, color, spacing = 5, maxWidth = 1000) => {
+    ctx.save();
+    ctx.font = font;
+    const chars = [...text];
+    const naturalWidth = chars.reduce((sum, char) => sum + ctx.measureText(char).width, 0) + spacing * Math.max(0, chars.length - 1);
+    const scale = Math.min(1, maxWidth / naturalWidth);
+    ctx.translate(width / 2, y);
+    ctx.scale(scale, 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    let x = -naturalWidth / 2;
+    chars.forEach((char) => {
+      ctx.fillText(char, x, 0);
+      x += ctx.measureText(char).width + spacing;
+    });
+    ctx.restore();
+  };
+  const divider = (y) => {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(178,122,50,.78)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(180, y); ctx.lineTo(475, y);
+    ctx.moveTo(725, y); ctx.lineTo(1020, y);
+    ctx.stroke();
+    ctx.fillStyle = '#b27a32';
+    ctx.beginPath();
+    ctx.moveTo(600, y - 13); ctx.lineTo(604, y - 4); ctx.lineTo(613, y);
+    ctx.lineTo(604, y + 4); ctx.lineTo(600, y + 13); ctx.lineTo(596, y + 4);
+    ctx.lineTo(587, y); ctx.lineTo(596, y - 4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+
+  ctx.strokeStyle = 'rgba(178,122,50,.82)'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(95, 132); ctx.lineTo(480, 132); ctx.moveTo(720, 132); ctx.lineTo(1105, 132); ctx.stroke();
+  tracked('TOGETHER WITH THEIR FAMILIES', 230, '500 23px "Cormorant Garamond", Georgia, serif', '#454638', 5.2, 960);
+  divider(274);
+  tracked('BELOVED DAUGHTER OF', 332, '500 20px "Cormorant Garamond", Georgia, serif', '#454638', 4.5, 900);
+  tracked('MR. & MRS. DE SILVA', 370, '500 25px "Cormorant Garamond", Georgia, serif', '#454638', 4.2, 900);
+  tracked('SHANI MAPALAGAMA', 445, '500 58px "Cormorant Garamond", Georgia, serif', '#414333', 2.7, 1050);
+  centered('and', 504, 'italic 50px "Great Vibes", "Brush Script MT", cursive', '#bb8138', 500);
+  tracked('BELOVED SON OF', 565, '500 20px "Cormorant Garamond", Georgia, serif', '#454638', 4.5, 900);
+  tracked('MR. & MRS. RANASINGHE', 604, '500 25px "Cormorant Garamond", Georgia, serif', '#454638', 4.2, 960);
+  tracked('ANURADHA CHANAKA', 684, '500 58px "Cormorant Garamond", Georgia, serif', '#414333', 2.7, 1050);
+  divider(744);
+  centered('Request the pleasure of your company', 812, 'italic 39px "Great Vibes", "Brush Script MT", cursive', '#454638', 1040);
+  centered('at their wedding celebration', 862, 'italic 31px "Cormorant Garamond", Georgia, serif', '#555342', 940);
+  divider(912);
+  tracked('22 APRIL 2027', 984, '500 43px "Cormorant Garamond", Georgia, serif', '#414333', 8, 860);
+  tracked('GRAND CITY MATALE · SRI LANKA', 1043, '500 21px "Cormorant Garamond", Georgia, serif', '#454638', 5.5, 990);
+  divider(1094);
+  tracked('INVITATION FOR', 1151, '500 18px "Cormorant Garamond", Georgia, serif', '#5f654f', 4.5, 700);
+  tracked(inviteeName ? inviteeName.toLocaleUpperCase() : 'OUR ESTEEMED GUESTS', 1204, 'italic 33px "Cormorant Garamond", Georgia, serif', '#414333', 2.7, 1020);
+  divider(1254);
+  centered('With warm regards,', 1332, 'italic 35px "Great Vibes", "Brush Script MT", cursive', '#454638', 820);
+  centered('Shani & Anuradha', 1390, 'italic 43px "Great Vibes", "Brush Script MT", cursive', '#414333', 820);
+  tracked('WITH LOVE, ALWAYS', 1503, '500 17px "Cormorant Garamond", Georgia, serif', '#454638', 5.5, 700);
+
+  const safeName = (inviteeName || 'guest').normalize('NFKD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 48) || 'guest';
+  const link = document.createElement('a');
+  link.download = `shani-anuradha-invitation-${safeName}.png`;
+  link.href = canvas.toDataURL('image/png');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function saveWeddingDate(onIcsDownload = () => {}) {
+  const eventTitle = "Shani & Anuradha’s Wedding";
+  const location = 'Grand City Matale, Sri Lanka';
+  const details = 'Join us to celebrate the wedding of Shani and Anuradha. Time to be announced.';
+  const userAgent = navigator.userAgent || '';
+  const isAppleDevice = /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(userAgent);
+  const isWindows = /Windows/i.test(userAgent);
+
+  if (isAppleDevice) {
+    const link = document.createElement('a');
+    link.href = '/shani_anuradha_wedding.ics';
+    link.download = 'shani_anuradha_wedding.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    onIcsDownload();
+    return;
+  }
+
+  if (isAndroid) {
+    const encodeIntentValue = (value) => encodeURIComponent(value).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
+    const beginTime = new Date(2027, 3, 22).getTime();
+    const endTime = new Date(2027, 3, 23).getTime();
+    const fallbackUrl = new URL('/shani_anuradha_wedding.ics', window.location.origin).toString();
+    const intentUrl = [
+      'intent://calendar/#Intent',
+      'action=android.intent.action.INSERT',
+      'type=vnd.android.cursor.item/event',
+      `S.title=${encodeIntentValue(eventTitle)}`,
+      `S.description=${encodeIntentValue(details)}`,
+      `S.eventLocation=${encodeIntentValue(location)}`,
+      `l.beginTime=${beginTime}`,
+      `l.endTime=${endTime}`,
+      'B.allDay=true',
+      'B.hasAlarm=true',
+      `S.browser_fallback_url=${encodeIntentValue(fallbackUrl)}`,
+      'end',
+    ].join(';');
+    window.location.assign(intentUrl);
+    return;
+  }
+
+  if (isWindows) {
+    const params = new URLSearchParams({
+      path: '/calendar/action/compose',
+      rru: 'addevent',
+      subject: eventTitle,
+      startdt: '2027-04-22T00:00:00',
+      enddt: '2027-04-23T00:00:00',
+      allday: 'true',
+      body: details,
+      location,
+    });
+    window.location.assign(`https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`);
+    return;
+  }
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: eventTitle,
+    dates: '20270422/20270423',
+    details,
+    location,
+    ctz: 'Asia/Colombo',
+  });
+  const calendarUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
+  window.location.assign(calendarUrl);
 }
 
 function useSmoothScroll() {
@@ -256,11 +511,11 @@ function OpeningFilm({ onEnter, onReveal, music, onToggleMusic, onStartMusic, in
       finishOpening();
       return undefined;
     }
-    const revealTimeout = window.setTimeout(() => onRevealRef.current(), 2600);
-    const finishTimeout = window.setTimeout(finishOpening, 4000);
+    const revealTimeout = window.setTimeout(() => onRevealRef.current(), 1200);
+    const finishTimeout = window.setTimeout(finishOpening, 2000);
     return () => { window.clearTimeout(revealTimeout); window.clearTimeout(finishTimeout); };
   }, [fairyTransition, reducedMotion]);
-  return <mDiv className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${fairyTransition ? 'fairy-transition-active' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.04 } }} transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}>
+  return <mDiv className={`opening-film ${filmReady ? 'film-has-video' : ''} ${opening ? 'opening-started' : ''} ${fairyTransition ? 'fairy-transition-active' : ''}`} initial={{ opacity: 0, scale: .985 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: reducedMotion ? 0.04 : 1.5, ease: [.16, 1, .3, 1] } }} transition={{ duration: reducedMotion ? 0 : 1.8, ease: [.16, 1, .3, 1] }}>
     {filmReady && <video ref={video} className="film-video" muted playsInline preload="none" poster="/couple-blessing-illustration.jpeg" onEnded={startFairyTransition} onError={() => { setFilmReady(false); if (openingStarted.current) startFairyTransition(); }} />}
     <div className="film-backdrop" />
     <div className="film-petals" aria-hidden="true">{petals.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.duration }} />)}</div>
@@ -277,6 +532,7 @@ function OpeningFilm({ onEnter, onReveal, music, onToggleMusic, onStartMusic, in
       <p>invite you to celebrate the beginning<br/>of their forever<br/><b>22 April 2027 · Grand City Matale</b></p>
       {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
       <mButton className="open-invitation" onClick={beginOpening} whileHover={{ scale: 1.04 }} whileTap={{ scale: .97 }} disabled={opening}>Open invitation <ArrowDown size={16}/></mButton>
+      <button type="button" className="download-invitation" onClick={() => downloadInvitationCard(inviteeName)} aria-label={`Download invitation card${inviteeName ? ` for ${inviteeName}` : ''}`}><Download size={14}/> DOWNLOAD CARD</button>
       <div className="film-bottom-ornament" aria-hidden="true"><MandalaMark className="film-small-mandala" /></div>
     </div>
     <div className="film-controls">
@@ -286,7 +542,14 @@ function OpeningFilm({ onEnter, onReveal, music, onToggleMusic, onStartMusic, in
     {opening && !fairyTransition && <button type="button" className="skip-opening-film" onClick={skipOpeningFilm} aria-label="Skip the opening video">SKIP VIDEO <ArrowRight size={14}/></button>}
     {fairyTransition && <div className="fairy-transition-layer" aria-hidden="true">
       <div className="fairy-magic-wash" />
+      <div className="transition-side-art transition-side-art-left"><img src="/couple-blessing-illustration.jpeg" alt="" /></div>
+      <div className="transition-side-art transition-side-art-right"><img src="/couple-ring-illustration.jpeg" alt="" /></div>
+      <MandalaMark className="transition-mandala" />
+      <div className="butterfly-frame"><span className="frame-corner frame-corner-tl">❧</span><span className="frame-corner frame-corner-tr">❧</span><span className="frame-corner frame-corner-bl">❧</span><span className="frame-corner frame-corner-br">❧</span></div>
+      <p className="butterfly-kicker">A CELEBRATION OF LOVE</p>
+      <svg className="butterfly-trail-line" viewBox="0 0 1000 700" preserveAspectRatio="none"><path d="M455 375C535 300 580 420 680 330S820 230 970 170" /></svg>
       <MagicalButterfly />
+      <p className="butterfly-date">SHANI <span>&</span> ANURADHA <i>·</i> 22 APRIL 2027</p>
     </div>}
   </mDiv>;
 }
@@ -304,12 +567,14 @@ function App() {
   const [message, setMessage] = useState('');
   const [rsvpStatus, setRsvpStatus] = useState('idle');
   const [lightbox, setLightbox] = useState(null);
+  const [calendarToast, setCalendarToast] = useState('');
   const [invitationFilmStarted, setInvitationFilmStarted] = useState(false);
   const [invitationFilmUnavailable, setInvitationFilmUnavailable] = useState(false);
   const audioRef = useRef(null);
   const invitationFilmRef = useRef(null);
   const menuToggleRef = useRef(null);
   const lightboxCloseRef = useRef(null);
+  const calendarToastTimerRef = useRef(null);
   const musicRequested = useRef(false);
   const resumeMusicOnReturn = useRef(false);
   const pageIsActive = () => document.visibilityState === 'visible' && document.hasFocus();
@@ -511,6 +776,11 @@ function App() {
   const mapUrl = 'https://share.google/zkFpnLhGdyeSh2tI3';
   const navLinks = [['Our story', '#story'], ['The day', '#details'], ['Gallery', '#gallery'], ['RSVP', '#rsvp']];
   const changeLightbox = (direction) => setLightbox((current) => current ? ((current - 1 + direction + GALLERY_IMAGES.length) % GALLERY_IMAGES.length) + 1 : current);
+  const showCalendarToast = () => {
+    window.clearTimeout(calendarToastTimerRef.current);
+    setCalendarToast('Calendar file downloaded. Open it, then tap “Add” to save the wedding date.');
+    calendarToastTimerRef.current = window.setTimeout(() => setCalendarToast(''), 8000);
+  };
 
   return <>
     <a className="skip-link" href="#main-content" onClick={(event) => { if (intro) { event.preventDefault(); setIntro(false); setOpeningFilmVisible(false); } }}>Skip to content</a>
@@ -539,7 +809,10 @@ function App() {
             {inviteeName && <p className="invitee-greeting">A warm welcome to <strong>{inviteeName}</strong></p>}
             <h1>Shani <em>&</em><br/>Anuradha</h1>
             <p>Together with their families, invite you to<br className="desktop-break"/> share a day filled with love and joy.</p>
-            <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
+            <div className="hero-actions">
+              <a className="hero-link" href="#story">DISCOVER THE INVITATION <ArrowDown size={15}/></a>
+              <button type="button" className="hero-download-invitation" onClick={() => downloadInvitationCard(inviteeName)} aria-label={`Download invitation card${inviteeName ? ` for ${inviteeName}` : ''}`}><span className="hero-download-medallion"><Download size={14}/></span><span>SAVE YOUR INVITATION CARD</span></button>
+            </div>
           </mDiv>
           <div className="hero-side-note">GRAND CITY MATALE <span>·</span> SRI LANKA</div>
           <div className="hero-date"><strong>22</strong><span>APRIL<br/>2027</span></div>
@@ -602,6 +875,7 @@ function App() {
               <span className="eyebrow">SAVE THE DATE</span><h3>Thursday, 22 April<br/>2027</h3>
               <div className="event-row"><span><Clock3/></span><div><small>THE TIME</small><b>To be announced</b></div></div>
               <div className="event-row"><span><MapPin/></span><div><small>THE PLACE</small><b>Grand City Matale</b><p>Sri Lanka</p></div></div>
+              <button className="save-wedding-date" type="button" onClick={() => saveWeddingDate(showCalendarToast)}><CalendarDays size={16} aria-hidden="true"/><span>Save Our Wedding Date</span><span className="calendar-heart" aria-hidden="true">♡</span></button>
               <a className="text-link" href={mapUrl} target="_blank" rel="noreferrer">FIND THE VENUE <ArrowUpRight size={14}/></a>
             </Reveal>
           </div>
@@ -635,9 +909,12 @@ function App() {
       </main>
 
       <footer className="footer"><span className="eyebrow">WITH LOVE, ALWAYS</span><h2>Shani <i>&</i> Anuradha</h2><p>22 APRIL 2027 <span>·</span> GRAND CITY MATALE</p><a href="#home">BACK TO THE TOP <ChevronDown size={15}/></a></footer>
+    </div>
+    {createPortal(<>
       <button className={`music-float ${music ? 'music-on' : ''}`} onClick={toggleMusic} aria-label={music ? 'Mute wedding music' : 'Unmute wedding music'} title={music ? 'Mute music' : 'Unmute music'}>{music ? <Volume2/> : <VolumeX/>}</button>
       {!musicAvailable && <span className="music-unavailable" aria-live="polite">Add public/wedding-music.mp3 to enable music</span>}
-    </div>
+      {calendarToast && <div className="calendar-toast" role="status" aria-live="polite">{calendarToast}</div>}
+    </>, document.body)}
     {createPortal(<AnimatePresence>{lightbox && <mDiv className="lightbox" role="dialog" aria-modal="true" aria-label={`Gallery image ${lightbox} of ${GALLERY_IMAGES.length}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}><button ref={lightboxCloseRef} className="lightbox-close" aria-label="Close gallery"><X/></button><button className="lightbox-nav lightbox-previous" onClick={(event) => { event.stopPropagation(); changeLightbox(-1); }} aria-label="Previous image"><ChevronLeft/></button><mDiv className="lightbox-card" initial={{ scale: .92, y: 22 }} animate={{ scale: 1, y: 0 }} onClick={(event) => event.stopPropagation()}><img src={GALLERY_IMAGES[lightbox - 1].src} alt={GALLERY_IMAGES[lightbox - 1].alt}/><span>INSPIRATION · 0{lightbox} <small>{lightbox} OF {GALLERY_IMAGES.length}</small></span></mDiv><button className="lightbox-nav lightbox-next" onClick={(event) => { event.stopPropagation(); changeLightbox(1); }} aria-label="Next image"><ChevronRight/></button></mDiv>}</AnimatePresence>, document.body)}
   </>;
 }

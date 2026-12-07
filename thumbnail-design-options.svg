@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1240" viewBox="0 0 1400 1240">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f2f4e9"/><stop offset="1" stop-color="#e5ebdd"/></linearGradient>
+    <linearGradient id="gold" x2="1"><stop stop-color="#bca16e"/><stop offset=".5" stop-color="#dfc991"/><stop offset="1" stop-color="#bca16e"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#52604a" flood-opacity=".12"/></filter>
+    <style>
+      .label{font:500 14px 'Arial',sans-serif;letter-spacing:3px;fill:#718064}.name{font:52px Georgia,serif;fill:#4f5d48}.amp{font:italic 25px Georgia,serif;fill:#a88c61}.love{font:italic 20px Georgia,serif;fill:#8a795e}.date{font:11px Arial,sans-serif;letter-spacing:2px;fill:#6f7d63}.tiny{font:500 10px Arial,sans-serif;letter-spacing:1.8px;fill:#718064}.frame{fill:none;stroke:#91a080;stroke-width:1.2;opacity:.55}.gold{stroke:url(#gold);fill:none;stroke-width:1.5;stroke-linecap:round}.sage{stroke:#829174;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.goldfill{fill:#d5bd83}
+    </style>
+  </defs>
+  <rect width="1400" height="1240" fill="#f8f6ef"/>
+  <text x="700" y="55" text-anchor="middle" class="label" font-size="17">VIDEO THUMBNAIL · DESIGN OPTIONS</text>
+  <text x="700" y="83" text-anchor="middle" class="love" font-size="16">Choose one to add, or keep the cover clean</text>
+  <!-- Option 1 -->
+  <g transform="translate(50 115)" filter="url(#shadow)"><rect width="400" height="490" rx="5" fill="url(#paper)"/><rect x="15" y="15" width="370" height="460" class="frame"/>
+    <text x="200" y="94" text-anchor="middle" class="tiny">A LITTLE FILM, A FOREVER MEMORY</text><text x="200" y="202" text-anchor="middle" class="name">Shani <tspan class="amp">&amp;</tspan></text><text x="200" y="260" text-anchor="middle" class="name">Anuradha</text><text x="200" y="302" text-anchor="middle" class="love">A lifetime of love</text>
+    <path class="gold" d="M104 352h84m24 0h84"/><path class="sage" d="M196 359c-18-12-27-34-15-36 10-2 15 16 19 26 2-15 13-30 21-22 8 8-7 24-18 32m-8-10-29-17m37 19 27-23"/><circle cx="200" cy="351" r="3" class="goldfill"/><text x="200" y="410" text-anchor="middle" class="date">22 APRIL 2027 · GRAND CITY MATALE</text>
+    <text x="200" y="462" text-anchor="middle" class="label" font-size="12">01 · BOTANICAL DIVIDER</text></g>
+  <!-- Option 2 -->
+  <g transform="translate(500 115)" filter="url(#shadow)"><rect width="400" height="490" rx="5" fill="url(#paper)"/><rect x="15" y="15" width="370" height="460" class="frame"/>
+    <text x="200" y="94" text-anchor="middle" class="tiny">A LITTLE FILM, A FOREVER MEMORY</text><text x="200" y="202" text-anchor="middle" class="name">Shani <tspan class="amp">&amp;</tspan></text><text x="200" y="260" text-anchor="middle" class="name">Anuradha</text><text x="200" y="302" text-anchor="middle" class="love">A lifetime of love</text>
+    <g transform="translate(168 331) scale(.52)" class="sage"><path d="M60 68C35 68 25 50 36 39c9-9 19 1 24 17 5-16 15-26 24-17 11 11 1 29-24 29Z"/><path d="M60 66C45 51 46 32 57 27c10-5 14 8 3 39 11-31 20-41 28-33 9 9-2 25-28 33Z"/><path d="M26 72c20-8 48-8 68 0M35 78c17-5 33-5 50 0"/><circle cx="60" cy="61" r="3" fill="#bca16e" stroke="none"/></g>
+    <text x="200" y="410" text-anchor="middle" class="date">22 APRIL 2027 · GRAND CITY MATALE</text><text x="200" y="462" text-anchor="middle" class="label" font-size="12">02 · WATER LILY</text></g>
+  <!-- Option 3 -->
+  <g transform="translate(950 115)" filter="url(#shadow)"><rect width="400" height="490" rx="5" fill="url(#paper)"/><rect x="15" y="15" width="370" height="460" class="frame"/>
+    <text x="200" y="94" text-anchor="middle" class="tiny">A LITTLE FILM, A FOREVER MEMORY</text><text x="200" y="202" text-anchor="middle" class="name">Shani <tspan class="amp">&amp;</tspan></text><text x="200" y="260" text-anchor="middle" class="name">Anuradha</text><text x="200" y="302" text-anchor="middle" class="love">A lifetime of love</text>
+    <circle cx="200" cy="355" r="29" class="gold"/><circle cx="200" cy="355" r="23" class="sage"/><text x="200" y="360" text-anchor="middle" class="date" font-size="13">S <tspan class="amp">&amp;</tspan> A</text>
+    <text x="200" y="410" text-anchor="middle" class="date">22 APRIL 2027 · GRAND CITY MATALE</text><text x="200" y="462" text-anchor="middle" class="label" font-size="12">03 · INITIALS MEDALLION</text></g>
+  <!-- Option 4 -->
+  <g transform="translate(275 665)" filter="url(#shadow)"><rect width="400" height="490" rx="5" fill="url(#paper)"/><rect x="15" y="15" width="370" height="460" class="frame"/>
+    <text x="200" y="94" text-anchor="middle" class="tiny">A LITTLE FILM, A FOREVER MEMORY</text><text x="200" y="202" text-anchor="middle" class="name">Shani <tspan class="amp">&amp;</tspan></text><text x="200" y="260" text-anchor="middle" class="name">Anuradha</text><text x="200" y="302" text-anchor="middle" class="love">A lifetime of love</text>
+    <path class="gold" d="M116 354h168"/><text x="200" y="382" text-anchor="middle" class="date">22 APRIL 2027</text><text x="200" y="404" text-anchor="middle" class="tiny">GRAND CITY MATALE · SRI LANKA</text>
+    <text x="200" y="462" text-anchor="middle" class="label" font-size="12">04 · WEDDING DETAILS</text></g>
+  <!-- Option 5 -->
+  <g transform="translate(725 665)" filter="url(#shadow)"><rect width="400" height="490" rx="5" fill="url(#paper)"/><rect x="15" y="15" width="370" height="460" class="frame"/>
+    <text x="200" y="94" text-anchor="middle" class="tiny">A LITTLE FILM, A FOREVER MEMORY</text><text x="200" y="202" text-anchor="middle" class="name">Shani <tspan class="amp">&amp;</tspan></text><text x="200" y="260" text-anchor="middle" class="name">Anuradha</text><text x="200" y="302" text-anchor="middle" class="love">A lifetime of love</text>
+    <text x="200" y="410" text-anchor="middle" class="date">22 APRIL 2027 · GRAND CITY MATALE</text><text x="200" y="462" text-anchor="middle" class="label" font-size="12">05 · MINIMAL / LEAVE IT OPEN</text></g>
+</svg>

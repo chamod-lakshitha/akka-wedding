@@ -30,7 +30,9 @@ URL value:  Mr%20%26%20Mrs%20De%20Silva
 Full link:  https://akka-wedding-five.vercel.app/?guest=Mr%20%26%20Mrs%20De%20Silva
 
 The website reads the whole value after "guest=" as the invitee name, decodes
-it, and displays it in the welcome greeting. The %26 represents the name's
+it, and displays it in the welcome greeting and on the downloadable invitation
+card. Only the guest greeting changes on the card; the couple names, date, and
+venue stay fixed. The %26 represents the name's
 ampersand. It prevents the ampersand from being mistaken for another URL
 parameter. Spaces can appear as %20 or +; both are valid in this query string.
 The site trims extra spaces, turns hyphens into spaces, and displays a title
