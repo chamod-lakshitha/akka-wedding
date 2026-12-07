@@ -1749,17 +1749,39 @@ body.lightbox-open{overflow:hidden}
 .opening-film.opening-started .skip-opening-film:hover,
 .opening-film.opening-started .skip-opening-film:focus-visible{background:rgba(83,101,75,.82);}
 .opening-film.opening-started .skip-opening-film svg{width:14px;height:14px;rotate:0deg;}
+@media(min-width:651px){
+  .opening-film.opening-started .skip-opening-film{top:50%;right:max(24px,env(safe-area-inset-right));translate:0 -50%;}
+}
 
 /* Fit the main invitation actions above the fixed controls on short phones. */
+@media(max-width:650px){
+  .film-center{
+    position:absolute;
+    top:calc(env(safe-area-inset-top,0px) + 42px);
+    left:0;
+    translate:0 0;
+    height:calc(100svh - 150px);
+    justify-content:safe center;
+    overflow-y:auto;
+  }
+  .film-mobile-hero{
+    width:min(36vw,140px);
+    height:clamp(132px,20svh,170px);
+    aspect-ratio:auto;
+    margin:0 auto 10px;
+  }
+  .film-mobile-hero img{object-fit:contain;object-position:center;}
+  .film-bottom-ornament{display:none;}
+}
 @media(max-width:650px) and (max-height:760px){
   .film-center{
-    top:calc(env(safe-area-inset-top,0px) + 42px);
-    height:calc(100svh - 132px);
+    top:calc(env(safe-area-inset-top,0px) + 38px);
+    height:calc(100svh - 142px);
     padding:0 16px 8px;
   }
   .film-mobile-hero{
-    width:min(42vw,150px);
-    height:clamp(96px,18svh,130px);
+    width:min(34vw,132px);
+    height:clamp(122px,19svh,148px);
     aspect-ratio:auto;
     margin:0 auto 8px;
   }

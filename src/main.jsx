@@ -545,8 +545,10 @@ function OpeningFilm({ onEnter, onReveal, music, onToggleMusic, onStartMusic, in
     if (!fairyTransition) return undefined;
     if (reducedMotion) {
       onRevealRef.current();
-      finishOpening();
-      return undefined;
+      // Keep the transition's static frame visible for a moment. Reduced
+      // motion disables the movement, but should not make the screen vanish.
+      const finishTimeout = window.setTimeout(finishOpening, 1200);
+      return () => window.clearTimeout(finishTimeout);
     }
     const revealTimeout = window.setTimeout(() => onRevealRef.current(), 1200);
     const finishTimeout = window.setTimeout(finishOpening, 2000);
