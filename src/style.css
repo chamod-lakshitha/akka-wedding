@@ -1900,7 +1900,26 @@ body.lightbox-open{overflow:hidden}
   .film-small-mandala{width:16px;height:16px;}
 }
 @media(max-width:650px){
-  .opening-film .film-controls .enter-text{min-height:34px;padding-block:4px;}
+  .opening-film .film-center{
+    top:calc(env(safe-area-inset-top,0px) + 40px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 58px);
+    height:auto;
+    padding:4px 18px;
+    overflow-y:auto;
+    justify-content:center;
+  }
+  .opening-film .film-mobile-hero{width:min(34vw,132px);height:clamp(112px,17svh,144px);margin:0 auto 7px;}
+  .opening-film .film-kicker{font-size:7px;letter-spacing:1.6px;}
+  .opening-film .film-water-lily{width:52px;height:40px;margin:3px auto 0;}
+  .opening-film .film-center h1{font-size:clamp(46px,12vw,54px);line-height:.83;margin:4px 0 7px;}
+  .opening-film .film-center p{font-size:13px;line-height:1.3;margin-bottom:6px;}
+  .opening-film .film-center p b{font-size:7px;margin-top:4px;}
+  .opening-film .film-center .invitee-greeting{font-size:12px;margin:0 auto 7px;}
+  .opening-film .film-center .open-invitation{min-height:38px;padding:7px 14px;}
+  .opening-film .film-center .download-invitation{min-height:36px;margin:5px auto 0;padding:6px 10px;font-size:7px;}
+  .opening-film .film-bottom-ornament{display:flex;width:min(150px,48%);height:22px;margin:7px auto 0;}
+  .opening-film .film-small-mandala{width:20px;height:20px;}
+  .opening-film .film-controls .enter-text{min-height:32px;padding-block:3px;}
   .opening-film .sound-toggle{width:36px;height:36px;}
   .opening-film .sound-toggle svg{width:15px;height:15px;}
 }
