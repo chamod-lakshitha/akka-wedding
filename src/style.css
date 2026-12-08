@@ -999,7 +999,7 @@ body,.site-shell{background:var(--cream);color:var(--ink)}
 .site-header{padding-inline:max(5vw,calc((100vw - 1320px)/2))}
 .topline{padding-inline:max(5vw,calc((100vw - 1320px)/2))}
 .section-wrap{width:100%;max-width:none;margin-inline:auto;padding-inline:clamp(24px,7vw,100px)}
-.welcome{width:min(100%,1440px);grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,7vw,100px);min-height:0;padding:clamp(82px,9vw,132px) clamp(32px,5vw,72px);}
+.welcome{width:min(100%,1440px);max-width:1440px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,7vw,100px);min-height:0;padding:clamp(82px,9vw,132px) clamp(32px,5vw,72px);}
 .welcome-copy{width:100%;max-width:480px;justify-self:center}
 .welcome-image{width:100%;height:auto;aspect-ratio:.82;min-width:0}
 .invitation-film-section{width:100%;padding-inline:max(clamp(24px,7vw,100px),calc((100vw - 1240px)/2));}
@@ -1922,4 +1922,68 @@ body.lightbox-open{overflow:hidden}
   .opening-film .film-controls .enter-text{min-height:32px;padding-block:3px;}
   .opening-film .sound-toggle{width:36px;height:36px;}
   .opening-film .sound-toggle svg{width:15px;height:15px;}
+}
+
+/* Keep the welcome story copy readable across tablet and desktop widths. */
+@media (min-width:651px){
+  .welcome{
+    grid-template-columns:minmax(0,1fr);
+    gap:30px;
+    padding-inline:clamp(32px,7vw,100px);
+  }
+  .welcome-copy{order:1;width:min(100%,760px);max-width:760px;justify-self:center;text-align:center}
+  .welcome-image{order:2;width:min(100%,760px);height:auto;aspect-ratio:.95;justify-self:center;margin-inline:auto}
+}
+
+/* Tighten controls and gutters on very small phones (including 320px wide). */
+@media (max-width:380px){
+  .site-header{padding-inline:14px;gap:7px;grid-template-columns:minmax(0,1fr) 40px auto}
+  .header-rsvp{padding-inline:9px;font-size:7px;letter-spacing:.7px}
+  .hero{padding-inline:16px}
+  .hero-copy h1{font-size:clamp(48px,15vw,57px);letter-spacing:-1.4px}
+  .hero-copy .eyebrow{font-size:7px;letter-spacing:1.7px}
+  .hero-copy p{font-size:15px}
+  .hero-actions{width:min(100%,260px)}
+  .section-wrap,.details,.gallery,.rsvp{padding-inline:16px}
+  .welcome{padding-inline:16px;gap:26px}
+  .welcome-copy h2,.section-title h2,.rsvp-inner h2{font-size:clamp(38px,11vw,46px)}
+  .welcome-copy>p,.section-title>p,.rsvp-inner>p{font-size:16px;line-height:1.55}
+  .welcome-image{margin-inline:0;width:100%;aspect-ratio:4/5}
+  .countdown{padding-inline:12px}
+  .countdown-units{gap:clamp(6px,2vw,12px)}
+  .countdown-units>div{min-width:0;padding-inline:5px}
+  .countdown-units strong{font-size:clamp(31px,10vw,38px)}
+  .gallery-grid{gap:8px}
+  .gallery-card>span{left:8px;right:8px;font-size:6px;letter-spacing:.8px}
+  .rsvp-row{grid-template-columns:minmax(0,1fr)}
+  .footer{padding-inline:16px}
+}
+
+/* Expand the editorial content area on very wide displays while keeping
+   paragraph measures and image sizes comfortable to read. */
+@media (min-width:1600px){
+  .welcome{width:min(100%,1680px);max-width:1680px}
+  .welcome-copy,.welcome-image{width:min(100%,880px);max-width:880px}
+  .welcome-copy h2{font-size:clamp(78px,5vw,112px)}
+  .welcome-copy>p{max-width:560px;font-size:19px}
+  .invitation-film-section{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(72px,6vw,120px)}
+  .details>.section-title,.details>.detail-grid,.details>.agenda,
+  .gallery>.section-title,.gallery>.gallery-grid{max-width:1400px}
+  .gallery>.gallery-grid{max-width:1400px}
+}
+@media (min-width:2200px){
+  .welcome{width:min(88vw,1840px);max-width:1840px}
+  .invitation-film-section{padding-inline:max(120px,calc((100vw - 1600px)/2))}
+  .details,.gallery,.rsvp.section-wrap{padding-inline:max(120px,calc((100vw - 1680px)/2))}
+}
+@media (min-width:2200px){
+  .welcome{
+    width:min(94vw,2100px);
+    max-width:2100px;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:clamp(80px,6vw,140px);
+  }
+  .welcome-copy{order:2;width:100%;max-width:900px;text-align:left}
+  .welcome-image{order:1;width:100%;max-width:900px;aspect-ratio:.9}
+  .welcome-copy>p{margin-left:0;margin-right:0}
 }
